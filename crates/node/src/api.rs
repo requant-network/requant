@@ -119,6 +119,8 @@ pub fn answer(shared: &Shared, method: &str, path: &str, body: &[u8], ip: IpAddr
             json!({
                 "network": st.chain.net.name, "height": st.chain.height(), "tip": hex(&st.chain.tip()),
                 "version": crate::node::VERSION, "mempool": st.mempool.len(),
+                "ml_dsa_activation_height": st.chain.net.ml_dsa_height,
+                "ml_dsa_active": st.chain.net.ml_dsa_active_at(st.chain.height()),
                 "feerate": st.mempool.rate_for(crate::node::TEMPLATE_TX_BYTES * 3),
             }),
         ),

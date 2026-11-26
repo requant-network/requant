@@ -68,6 +68,41 @@ fn inputs(tx: &mut Tx) -> &mut Vec<Input> {
 }
 
 #[test]
+fn scheduled_test_signature_is_rejected_before_activation() {
+    let activation = 5;
+    let mut net = Network::pqc_lab();
+    net.chain_id = Network::test().chain_id;
+    net.ml_dsa_height = Some(activation);
+    let key = pqc::key_from_seed(&[11; 32]);
+    let owner = pqc::key_owner(&key);
+    let mut chain = Chain::new(net.clone(), 1);
+    let funding = block(&mut chain, &owner, vec![]);
+    let outpoint = OutPoint { txid: funding.txs[0].txid(), vout: 0 };
+    let value = funding.txs[0].outputs()[0].value;
+    chain.accept(funding, NOW).unwrap();
+    while chain.height() < activation - 2 {
+        extend(&mut chain, &[12; 32], vec![]);
+    }
+    let mut payment = Tx::Transfer {
+        inputs: vec![pqc::input(outpoint, &key)],
+        outputs: vec![Output { value: value - FEE, pkh: [13; 32] }],
+    };
+    pqc::sign_on(&net, &mut payment, 0, &key).unwrap();
+    assert!(payment.check_standalone(&net.chain_id).is_ok());
+    assert!(payment.check_standalone(&Network::pqc_lab().chain_id).is_err());
+    assert!(requant_consensus::chain::check_activation(&Network::test(), &payment, activation).is_err());
+    let tip = chain.tip();
+    assert_eq!(chain.check_spend(&payment), Err(Error::Invalid("ML-DSA is not active at this height")));
+    let early = block(&mut chain, &[12; 32], vec![payment.clone()]);
+    assert!(chain.accept(early, NOW).is_err());
+    assert_eq!(chain.tip(), tip);
+    extend(&mut chain, &[12; 32], vec![]);
+    assert_eq!(chain.check_spend(&payment), Ok(FEE));
+    extend(&mut chain, &[12; 32], vec![payment]);
+    assert_eq!(chain.height(), activation);
+}
+
+#[test]
 fn restored_wallet_spends_after_legacy_migration() {
     let mut backup = Zeroizing::new([0u8; 33]);
     backup[0] = 1;
@@ -145,7 +180,7 @@ fn restored_wallet_spends_after_legacy_migration() {
     assert_eq!(validate(&chain, &signed), Ok(FEE));
     assert_eq!(
         good.check_standalone(&Network::test().chain_id),
-        Err(Error::Invalid("ML-DSA is disabled on this chain"))
+        Err(Error::Invalid("bad ML-DSA signature"))
     );
     assert_eq!(
         good.check_standalone(&Network::regtest().chain_id),

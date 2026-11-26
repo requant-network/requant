@@ -416,6 +416,8 @@ fn call(shared: &Shared, method: &str, p: &[Value]) -> Result<Value, String> {
                 "version": VERSION,
                 "agent": agent(),
                 "network": st.chain.net.name,
+                "ml_dsa_activation_height": st.chain.net.ml_dsa_height,
+                "ml_dsa_active": st.chain.net.ml_dsa_active_at(st.chain.height()),
                 "height": st.chain.height(),
                 "headers": st.headers.height(),
                 "tip": hex(&st.chain.tip()),

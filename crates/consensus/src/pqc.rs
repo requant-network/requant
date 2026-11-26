@@ -1,12 +1,13 @@
-//! ML-DSA-44 spending on the isolated pqc-lab network.
+//! ML-DSA-44 spending with network-specific signature contexts.
 
 use crate::address::{bech32m_decode, bech32m_encode, convert_bits};
-use crate::params::tagged;
+use crate::params::{tagged, Network};
 use crate::tx::{Hash, Input, OutPoint, Tx, Unlock};
 use crate::Error;
 use ml_dsa::{Keypair, MlDsa44, Signature, SigningKey, VerifyingKey};
 
-const CONTEXT: &[u8] = b"requant/pqc-lab/tx/v1";
+const LAB_CONTEXT: &[u8] = b"requant/pqc-lab/tx/v1";
+const TEST_CONTEXT: &[u8] = b"requant/test/ml-dsa-44/tx/v1";
 const ADDRESS_PREFIX: &str = "rqpl";
 
 /// Version-2 time locks, condition tag, public key and signature appended to a standard input.
@@ -30,6 +31,16 @@ pub struct Witness {
 
 pub(crate) fn chain_id() -> Hash {
     tagged("requant/chain", &[b"pqc-lab"])
+}
+
+fn context(chain: &Hash) -> Result<&'static [u8], Error> {
+    if *chain == chain_id() {
+        Ok(LAB_CONTEXT)
+    } else if *chain == tagged("requant/chain", &[b"test"]) {
+        Ok(TEST_CONTEXT)
+    } else {
+        Err(Error::Invalid("ML-DSA is disabled on this chain"))
+    }
 }
 
 pub fn owner(public: &[u8; 1312]) -> Hash {
@@ -64,8 +75,16 @@ pub fn input(prev: OutPoint, key: &SigningKey<MlDsa44>) -> Input {
     }
 }
 
-pub fn sign(tx: &mut Tx, index: usize, key: &SigningKey<MlDsa44>) -> Result<(), Error> {
-    let sighash = Tx::sighash(&chain_id(), &tx.txid(), index as u32);
+pub fn sign(tx: &mut Tx, index: usize, key: &Key) -> Result<(), Error> {
+    sign_on(&Network::pqc_lab(), tx, index, key)
+}
+
+pub fn sign_on(net: &Network, tx: &mut Tx, index: usize, key: &Key) -> Result<(), Error> {
+    if net.ml_dsa_height.is_none() {
+        return Err(Error::Invalid("ML-DSA is disabled on this chain"));
+    }
+    let domain = context(&net.chain_id)?;
+    let sighash = Tx::sighash(&net.chain_id, &tx.txid(), index as u32);
     let Tx::Transfer { inputs, .. } = tx else {
         return Err(Error::Invalid("not a transfer"));
     };
@@ -77,18 +96,19 @@ pub fn sign(tx: &mut Tx, index: usize, key: &SigningKey<MlDsa44>) -> Result<(), 
     }
     witness.signature = key
         .expanded_key()
-        .sign_deterministic(&sighash, CONTEXT)
+        .sign_deterministic(&sighash, domain)
         .map_err(|_| Error::Invalid("ML-DSA signing failed"))?
         .encode()
         .into();
     Ok(())
 }
 
-pub(crate) fn verify(witness: &Witness, sighash: &Hash) -> Result<(), Error> {
+pub(crate) fn verify(chain: &Hash, witness: &Witness, sighash: &Hash) -> Result<(), Error> {
+    let domain = context(chain)?;
     let public = VerifyingKey::<MlDsa44>::decode(&witness.public.into());
     let signature = Signature::<MlDsa44>::decode(&witness.signature.into())
         .ok_or(Error::Invalid("bad ML-DSA signature encoding"))?;
-    if !public.verify_with_context(sighash, CONTEXT, &signature) {
+    if !public.verify_with_context(sighash, domain, &signature) {
         return Err(Error::Invalid("bad ML-DSA signature"));
     }
     Ok(())

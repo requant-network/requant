@@ -230,6 +230,20 @@ same lab network to spend that output through native RPC. The ordinary
 wallet commands and their Ed25519 backup phrases keep their original
 format.
 
-The current test network and regtest keep their existing signature
-rules. A network release needs a separately agreed activation rule
-and migration plan.
+The testnet activation height is currently unset. The `getinfo` RPC and
+`/api/info` show it as `ml_dsa_activation_height: null` and report
+`ml_dsa_active: false`. Mempool and block validation enforce the same
+height rule. A network release needs an agreed activation height and
+a coordinated node, pool and wallet upgrade.
+
+SQIsign v3 was also evaluated on Ryzen as a separate Level I candidate.
+The NIST API test, self-test and all 100 known-answer vectors passed.
+The public key and detached signature occupied 83 and 200 bytes.
+In a separate run, signing 64 distinct 32-byte messages averaged
+28.44 ms per signature. Five passes over the signatures had a median
+of 3.43 ms per verification on one CPU core. A changed message and a
+changed signature both failed verification. An ML-DSA-44 reference run
+on the same core took about 0.156 ms to decode and validate a signed
+transfer. The measurement scopes differ. SQIsign was measured through
+the signature API and used no Requant transaction or block format.
+[Official SQIsign v3 specification](https://sqisign.org/spec/sqisign-20260901.pdf).

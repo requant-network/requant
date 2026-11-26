@@ -273,6 +273,10 @@ impl Tx {
         matches!(self, Tx::Transfer { inputs, .. } if inputs.iter().any(|i| !i.is_plain()))
     }
 
+    pub fn uses_ml_dsa(&self) -> bool {
+        matches!(self, Tx::Transfer { inputs, .. } if inputs.iter().any(|i| matches!(i.unlock, Unlock::MlDsa44(_))))
+    }
+
     /// A transfer using the later contract unlocks or anyone-can-pay signatures (CHAIN.md §4.2), valid only
     /// from `Network::contracts_height`.
     pub fn uses_contracts(&self) -> bool {
@@ -446,14 +450,12 @@ impl Tx {
             for (k, inp) in inputs.iter().enumerate() {
                 let sighash = self.input_sighash(chain_id, &txid, k);
                 if let Unlock::MlDsa44(witness) = &inp.unlock {
-                    if *chain_id != pqc::chain_id() {
-                        return Err(Error::Invalid("ML-DSA is disabled on this chain"));
-                    }
+
                     // One encoding for this condition; the inherited Ed25519 slots are reserved.
                     if inp.pubkey != [0; 32] || inp.sig != [0; 64] || inp.anyone_can_pay {
                         return Err(Error::Invalid("noncanonical ML-DSA input"));
                     }
-                    pqc::verify(witness, &sighash)?;
+                    pqc::verify(chain_id, witness, &sighash)?;
                     continue;
                 }
                 verify(&inp.pubkey, &inp.sig, &sighash)?;
