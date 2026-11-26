@@ -153,10 +153,22 @@ impl Network {
         )
     }
 
+    pub fn pqc_lab() -> Self {
+        let mut net = Self::regtest();
+        net.name = "pqc-lab";
+        net.chain_id = crate::pqc::chain_id();
+        net
+    }
+
+    pub fn is_pqc_lab(&self) -> bool {
+        self.name == "pqc-lab" && self.chain_id == crate::pqc::chain_id()
+    }
+
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
             "test" => Some(Self::test()),
             "regtest" => Some(Self::regtest()),
+            "pqc-lab" => Some(Self::pqc_lab()),
             _ => None,
         }
     }

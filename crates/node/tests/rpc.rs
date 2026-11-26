@@ -13,7 +13,8 @@ use std::time::{Duration, Instant};
 fn post(addr: SocketAddr, token: Option<&str>, body: &str) -> (u16, Value) {
     let auth = token.map(|t| format!("Authorization: Bearer {t}\r\n")).unwrap_or_default();
     let mut s = TcpStream::connect(addr).unwrap();
-    write!(s, "POST / HTTP/1.1\r\nHost: x\r\n{auth}Content-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+    let request = format!("POST / HTTP/1.1\r\nHost: x\r\n{auth}Content-Length: {}\r\n\r\n{body}", body.len());
+    s.write_all(request.as_bytes()).unwrap();
     let mut resp = String::new();
     s.read_to_string(&mut resp).unwrap();
     let status = resp.split(' ').nth(1).unwrap().parse().unwrap();
@@ -63,8 +64,7 @@ fn rpc_formats_methods_long_poll_and_cookie() {
     {
         let body = r#"{"method":"getinfo"}"#;
         let mut s = TcpStream::connect(rpc).unwrap();
-        write!(
-            s,
+        let request = format!(
             "POST / HTTP/1.1
 Host: x
 Origin: http://evil.example
@@ -73,8 +73,8 @@ Content-Length: {}
 
 {body}",
             body.len()
-        )
-        .unwrap();
+        );
+        s.write_all(request.as_bytes()).unwrap();
         let mut resp = String::new();
         s.read_to_string(&mut resp).unwrap();
         assert!(resp.starts_with("HTTP/1.1 403"), "{resp}");

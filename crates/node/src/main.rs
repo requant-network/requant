@@ -1,6 +1,6 @@
 //! `requantd`: the Requant full node.
 //!
-//! requantd [--network test|regtest] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...
+//! requantd [--network test|regtest|pqc-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...
 //!          [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS] [--rpc-token-file FILE]
 //!          [--no-discover] [--explorer ADDR] [--version]
 //!          [--pool ADDR --pool-key FILE [--pool-fee PERCENT] [--pool-share-bits N] [--pool-min-payout RQT]
@@ -14,7 +14,7 @@ use std::time::Duration;
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut net = Network::regtest();
-    let (mut datadir, mut listen, mut rpc) = ("requant-data".to_string(), None, None);
+    let (mut datadir, mut listen, mut rpc) = (None, None, None);
     let (mut connect, mut mine_to, mut interval, mut threads) = (Vec::new(), None, 1000u64, 4usize);
     let mut max_reorg = None::<u64>;
     let (mut rpc_token, mut discover, mut auto_update) = (None::<String>, true, false);
@@ -32,7 +32,7 @@ fn main() {
     while k < args.len() {
         match args[k].as_str() {
             "--network" => net = Network::by_name(&value(k)).unwrap_or_else(|| usage("unknown network")),
-            "--datadir" => datadir = value(k),
+            "--datadir" => datadir = Some(value(k)),
             "--listen" => listen = Some(value(k)),
             "--rpc" => rpc = Some(value(k)),
             "--connect" => connect.push(value(k)),
@@ -150,13 +150,25 @@ fn main() {
         }
         k += 2;
     }
-    let default_port = if net.name == "test" { 19333 } else { 19444 };
-    let listen = listen.unwrap_or_else(|| format!("0.0.0.0:{default_port}"));
+    let pqc_lab = net.is_pqc_lab();
+    if pqc_lab {
+        if datadir.is_none() {
+            usage("pqc-lab requires an explicit --datadir");
+        }
+        discover = false;
+    }
+    let default_port = match net.name {
+        "test" => 19333,
+        "pqc-lab" => 19554,
+        _ => 19444,
+    };
+    let default_listen = if pqc_lab { "127.0.0.1" } else { "0.0.0.0" };
+    let listen = listen.unwrap_or_else(|| format!("{default_listen}:{default_port}"));
     let rpc = rpc.unwrap_or_else(|| format!("127.0.0.1:{}", default_port + 1));
     let max_reorg = max_reorg.unwrap_or_else(|| default_max_reorg(&net));
     let cfg = Config {
         net,
-        datadir: datadir.into(),
+        datadir: datadir.unwrap_or_else(|| "requant-data".to_owned()).into(),
         listen: listen.parse().unwrap_or_else(|_| usage("bad --listen address")),
         rpc: Some(rpc.parse().unwrap_or_else(|_| usage("bad --rpc address"))),
         connect,
@@ -241,7 +253,7 @@ fn usage(msg: &str) -> ! {
         eprintln!("requantd: {msg}");
     }
     eprintln!(
-        "usage: requantd [--network test|regtest] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...\n\
+        "usage: requantd [--network test|regtest|pqc-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...\n\
          \x20               [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS]
 \n                         [--rpc-token-file FILE] [--rpc-cookie] [--reject-dust-outputs] [--no-discover] [--explorer ADDR] [--auto-update] [--version]
                          [--faucet-key FILE [--faucet-amount RQT] [--faucet-daily RQT]] [--notify-url URL] [--notify-telegram TOKEN:CHAT | --notify-telegram-file FILE] [--max-upload 50G]"

@@ -6,7 +6,7 @@
 
 use crate::codec::{Reader, Writer};
 use crate::params::{tagged, MAX_AMOUNT, MAX_COINBASE_EXTRA, MAX_TX_IO};
-use crate::Error;
+use crate::{pqc, Error};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 
 pub type Hash = [u8; 32];
@@ -91,7 +91,7 @@ pub fn multi2_owner(first: &[u8; 32], second: &[u8; 32]) -> Hash {
 }
 
 /// How an input satisfies the output it spends, beyond `pubkey`/`sig`.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Unlock {
     /// The output pays `pkh(pubkey)`.
     Key,
@@ -111,6 +111,7 @@ pub enum Unlock {
     RevocableRefund { h: HtlcRevocable },
     /// The output pays `h.owner()`; `pkh(pubkey) == h.revoke`.
     RevocableRevoke { h: HtlcRevocable },
+    MlDsa44(Box<pqc::Witness>),
 }
 
 impl Unlock {
@@ -160,6 +161,7 @@ impl Input {
     pub fn owner(&self) -> Result<Hash, Error> {
         match &self.unlock {
             Unlock::Key => Ok(pkh(&self.pubkey)),
+            Unlock::MlDsa44(witness) => Ok(pqc::owner(&witness.public)),
             Unlock::Multi2 { pubkey2, .. } => Ok(multi2_owner(&self.pubkey, pubkey2)),
             Unlock::HtlcClaim { htlc, preimage } => {
                 if pkh(&self.pubkey) != htlc.claim {
@@ -443,6 +445,17 @@ impl Tx {
             let txid = self.txid();
             for (k, inp) in inputs.iter().enumerate() {
                 let sighash = self.input_sighash(chain_id, &txid, k);
+                if let Unlock::MlDsa44(witness) = &inp.unlock {
+                    if *chain_id != pqc::chain_id() {
+                        return Err(Error::Invalid("ML-DSA is disabled on this chain"));
+                    }
+                    // One encoding for this condition; the inherited Ed25519 slots are reserved.
+                    if inp.pubkey != [0; 32] || inp.sig != [0; 64] || inp.anyone_can_pay {
+                        return Err(Error::Invalid("noncanonical ML-DSA input"));
+                    }
+                    pqc::verify(witness, &sighash)?;
+                    continue;
+                }
                 verify(&inp.pubkey, &inp.sig, &sighash)?;
                 if let Unlock::Multi2 { pubkey2, sig2 } = &inp.unlock {
                     verify(pubkey2, sig2, &sighash)?;
@@ -572,6 +585,13 @@ fn encode_v2_input(w: &mut Writer, inp: &Input, with_sigs: bool) {
             w.u8(8 | flag);
             encode_revocable(w, h);
         }
+        Unlock::MlDsa44(witness) => {
+            w.u8(9 | flag);
+            w.raw(&witness.public);
+            if with_sigs {
+                w.raw(&witness.signature);
+            }
+        }
     }
 }
 
@@ -590,6 +610,10 @@ fn decode_v2_input(r: &mut Reader, inp: &mut Input) -> Result<(), Error> {
         6 => Unlock::RevocableClaim { h: decode_revocable(r)?, preimage: r.arr32()? },
         7 => Unlock::RevocableRefund { h: decode_revocable(r)? },
         8 => Unlock::RevocableRevoke { h: decode_revocable(r)? },
+        9 => Unlock::MlDsa44(Box::new(pqc::Witness {
+            public: r.take(1312)?.try_into().unwrap(),
+            signature: r.take(2420)?.try_into().unwrap(),
+        })),
         _ => return Err(Error::Decode("unlock kind")),
     };
     Ok(())

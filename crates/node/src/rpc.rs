@@ -253,6 +253,7 @@ pub(crate) fn tx_json(st: &crate::node::State, tx: &Tx, height: Option<u64>) -> 
                     use requant_consensus::tx::Unlock;
                     let unlock = match &i.unlock {
                         Unlock::Key => json!({"kind": "key"}),
+                        Unlock::MlDsa44(_) => json!({"kind": "ml-dsa-44-experimental"}),
                         Unlock::Multi2 { pubkey2, .. } => json!({"kind": "multi2", "pubkey2": hex(pubkey2)}),
                         Unlock::HtlcClaim { htlc, preimage } => {
                             json!({"kind": "htlc-claim", "hash": hex(&htlc.hash), "preimage": hex(preimage), "timeout": htlc.timeout})

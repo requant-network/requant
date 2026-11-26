@@ -107,7 +107,7 @@ fn encodings_round_trip_and_flags_ride_in_the_unlock_byte() {
                 pubkey: [1; 32],
                 sig: [2; 64],
                 after_blocks: k as u32,
-                unlock,
+                unlock: unlock.clone(),
                 anyone_can_pay: acp,
                 ..Input::new(op)
             };

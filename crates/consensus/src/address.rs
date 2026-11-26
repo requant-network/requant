@@ -71,7 +71,7 @@ pub fn bech32m_decode(s: &str) -> Result<(String, Vec<u8>), &'static str> {
     Ok((hrp.to_string(), data[..data.len() - 6].to_vec()))
 }
 
-fn convert_bits(data: &[u8], from: u32, to: u32, pad: bool) -> Option<Vec<u8>> {
+pub(crate) fn convert_bits(data: &[u8], from: u32, to: u32, pad: bool) -> Option<Vec<u8>> {
     let (mut acc, mut bits) = (0u32, 0u32);
     let maxv = (1u32 << to) - 1;
     let mut out = Vec::new();
@@ -100,6 +100,7 @@ pub fn hrp(net: &Network) -> &'static str {
     match net.name {
         "test" => "trq",
         "regtest" => "rqrt",
+        "pqc-lab" => "rqpl",
         _ => "rq",
     }
 }
@@ -116,10 +117,13 @@ pub fn parse_address(net: &Network, s: &str) -> Result<Hash, &'static str> {
     if h != hrp(net) {
         return Err("address is for another network");
     }
-    if data.first() != Some(&0) {
-        return Err("unknown address version");
+    match data.first() {
+        Some(0) => convert_bits(&data[1..], 5, 8, false)
+            .and_then(|v| v.try_into().ok())
+            .ok_or("bad address payload"),
+        Some(1) if net.is_pqc_lab() => crate::pqc::parse_address(s),
+        _ => Err("unknown address version"),
     }
-    convert_bits(&data[1..], 5, 8, false).and_then(|v| v.try_into().ok()).ok_or("bad address payload")
 }
 
 /// `"1.5"` -> 150,000,000 atoms; at most 8 decimals.

@@ -27,8 +27,19 @@ fn node(dir: &Path, connect: Vec<String>, mine_to: Option<Hash>) -> Handle {
 }
 
 fn node_with(dir: &Path, connect: Vec<String>, mine_to: Option<Hash>, release_key: [u8; 32]) -> Handle {
+    node_on_network(dir, connect, mine_to, release_key, Network::regtest())
+}
+
+fn node_on_network(
+    dir: &Path,
+    connect: Vec<String>,
+    mine_to: Option<Hash>,
+    release_key: [u8; 32],
+    net: Network,
+) -> Handle {
+    let discover = net.name == "regtest";
     start(Config {
-        net: Network::regtest(),
+        net,
         datadir: dir.to_path_buf(),
         listen: "127.0.0.1:0".parse().unwrap(),
         rpc: Some("127.0.0.1:0".parse().unwrap()),
@@ -41,7 +52,7 @@ fn node_with(dir: &Path, connect: Vec<String>, mine_to: Option<Hash>, release_ke
         rpc_cookie: false,
         reject_dust_outputs: false,
         peer_interval: Duration::from_millis(300),
-        discover: true,
+        discover,
         explorer: None,
         pool: None,
         auto_update: false,
@@ -451,3 +462,4 @@ fn packages_relay_and_survive_a_restart() {
     let st = b2.shared.lock().unwrap();
     assert!(st.mempool.contains(&parent.txid()) && st.mempool.contains(&child.txid()));
 }
+mod pqc_native_relay { include!("pqc_native_relay.inc"); }

@@ -8,6 +8,7 @@ pub mod contracts;
 pub mod hd;
 pub mod ln;
 pub mod maker;
+pub mod pqc;
 pub mod swap;
 pub mod tron;
 pub mod wallet;
@@ -85,6 +86,16 @@ pub fn plan_payment(
     rate: u64,
     change_to: Hash,
 ) -> Result<(Tx, Vec<Spendable>, u64), String> {
+    plan_payment_with_fee(coins, payments, change_to, MAX_INPUTS, |n| fee_for(n, payments.len() + 1, rate))
+}
+
+fn plan_payment_with_fee(
+    coins: &[Spendable],
+    payments: &[(Hash, u64)],
+    change_to: Hash,
+    max_inputs: usize,
+    fee_for_inputs: impl Fn(usize) -> u64,
+) -> Result<(Tx, Vec<Spendable>, u64), String> {
     if payments.is_empty() || payments.iter().any(|p| p.1 == 0) {
         return Err("every amount must be positive".into());
     }
@@ -93,17 +104,17 @@ pub fn plan_payment(
     sorted.sort_by_key(|c| std::cmp::Reverse(c.value));
     let (mut chosen, mut total) = (Vec::new(), 0u64);
     // with change, the fee covers one more output
-    let need = |n: usize| pay.saturating_add(fee_for(n, payments.len() + 1, rate));
+    let need = |n: usize| pay.saturating_add(fee_for_inputs(n));
     for c in sorted {
-        if chosen.len() == MAX_INPUTS || total >= need(chosen.len()) {
+        if chosen.len() == max_inputs || total >= need(chosen.len()) {
             break;
         }
-        total += c.value;
+        total = total.checked_add(c.value).ok_or("coin total too large")?;
         chosen.push(c);
     }
-    let fee = fee_for(chosen.len(), payments.len() + 1, rate);
+    let fee = fee_for_inputs(chosen.len());
     if total < pay.saturating_add(fee) {
-        let what = if chosen.len() == MAX_INPUTS { " (too many small coins: run consolidate first)" } else { "" };
+        let what = if chosen.len() == max_inputs { " (transaction input limit reached)" } else { "" };
         return Err(format!(
             "insufficient funds: {} spendable, {} needed{what}",
             format_amount(total),

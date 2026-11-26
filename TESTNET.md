@@ -210,3 +210,26 @@ locks and spends them (below). One-way channels use these templates ([PAYMENT_CH
 From node 0.17.0 a transaction that pays no fee is relayed together with a child that pays for both
 (RPC `sendpackage`, `POST /api/package`).
 Upgrading nodes: `deploy/README.md`.
+
+## Local ML-DSA qualification
+
+The `pqc-lab` profile runs a separate chain with laboratory balances
+and a distinct address prefix. Start it with an explicit data directory.
+P2P defaults to loopback port 19554 and RPC to loopback port 19555.
+Connect only to numeric loopback peers. On another host, a private
+loopback forward can connect two explicitly selected instances.
+
+    requantd --network pqc-lab --datadir ./pqc-check
+
+Create an encrypted ML-DSA key file with
+`requant-wallet --network pqc-lab pqc-keygen file`. Keep an offline copy
+of the ciphertext and its passphrase. The `pqc-address file` command
+recovers the original address from that file. Fund the address with an
+ordinary Ed25519 lab wallet. Use `pqc-send file ADDRESS AMOUNT` on the
+same lab network to spend that output through native RPC. The ordinary
+wallet commands and their Ed25519 backup phrases keep their original
+format.
+
+The current test network and regtest keep their existing signature
+rules. A network release needs a separately agreed activation rule
+and migration plan.
