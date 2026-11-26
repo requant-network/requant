@@ -6,7 +6,7 @@
 
 use crate::codec::{Reader, Writer};
 use crate::params::{tagged, MAX_AMOUNT, MAX_COINBASE_EXTRA, MAX_TX_IO};
-use crate::{pqc, Error};
+use crate::{pqc, snova, Error};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 
 pub type Hash = [u8; 32];
@@ -96,22 +96,42 @@ pub enum Unlock {
     /// The output pays `pkh(pubkey)`.
     Key,
     /// The output pays `multi2_owner(pubkey, pubkey2)`; both keys sign.
-    Multi2 { pubkey2: [u8; 32], sig2: [u8; 64] },
+    Multi2 {
+        pubkey2: [u8; 32],
+        sig2: [u8; 64],
+    },
     /// The output pays `htlc.owner()`; `pkh(pubkey) == htlc.claim` and `SHA256(preimage) == htlc.hash`.
-    HtlcClaim { htlc: Htlc, preimage: [u8; 32] },
+    HtlcClaim {
+        htlc: Htlc,
+        preimage: [u8; 32],
+    },
     /// The output pays `htlc.owner()`; `pkh(pubkey) == htlc.refund` and `after_height >= htlc.timeout`.
-    HtlcRefund { htlc: Htlc },
+    HtlcRefund {
+        htlc: Htlc,
+    },
     /// The output pays `d.owner_hash()`; `pkh(pubkey) == d.owner` and `after_blocks >= d.delay`.
-    DelayedOwner { d: Delayed },
+    DelayedOwner {
+        d: Delayed,
+    },
     /// The output pays `d.owner_hash()`; `pkh(pubkey) == d.revoke`.
-    DelayedRevoke { d: Delayed },
+    DelayedRevoke {
+        d: Delayed,
+    },
     /// The output pays `h.owner()`; claim key, preimage, and `after_blocks >= h.claim_delay`.
-    RevocableClaim { h: HtlcRevocable, preimage: [u8; 32] },
+    RevocableClaim {
+        h: HtlcRevocable,
+        preimage: [u8; 32],
+    },
     /// The output pays `h.owner()`; refund key, `after_height >= h.timeout`, `after_blocks >= h.refund_delay`.
-    RevocableRefund { h: HtlcRevocable },
+    RevocableRefund {
+        h: HtlcRevocable,
+    },
     /// The output pays `h.owner()`; `pkh(pubkey) == h.revoke`.
-    RevocableRevoke { h: HtlcRevocable },
+    RevocableRevoke {
+        h: HtlcRevocable,
+    },
     MlDsa44(Box<pqc::Witness>),
+    SnovaIk(Box<snova::Witness>),
 }
 
 impl Unlock {
@@ -162,6 +182,7 @@ impl Input {
         match &self.unlock {
             Unlock::Key => Ok(pkh(&self.pubkey)),
             Unlock::MlDsa44(witness) => Ok(pqc::owner(&witness.public)),
+            Unlock::SnovaIk(witness) => Ok(snova::owner(&witness.public)),
             Unlock::Multi2 { pubkey2, .. } => Ok(multi2_owner(&self.pubkey, pubkey2)),
             Unlock::HtlcClaim { htlc, preimage } => {
                 if pkh(&self.pubkey) != htlc.claim {
@@ -275,6 +296,10 @@ impl Tx {
 
     pub fn uses_ml_dsa(&self) -> bool {
         matches!(self, Tx::Transfer { inputs, .. } if inputs.iter().any(|i| matches!(i.unlock, Unlock::MlDsa44(_))))
+    }
+
+    pub fn uses_snova(&self) -> bool {
+        matches!(self, Tx::Transfer { inputs, .. } if inputs.iter().any(|i| matches!(i.unlock, Unlock::SnovaIk(_))))
     }
 
     /// A transfer using the later contract unlocks or anyone-can-pay signatures (CHAIN.md §4.2), valid only
@@ -442,29 +467,46 @@ impl Tx {
         self.check_signatures(chain_id)
     }
 
-    /// Every input's ed25519 signature (strict verification). The expensive part of the checks; callers that
+    /// Every input's signature (strict verification). The expensive part of the checks; callers that
     /// face untrusted input run it last.
     pub fn check_signatures(&self, chain_id: &Hash) -> Result<(), Error> {
         if let Tx::Transfer { inputs, .. } = self {
             let txid = self.txid();
             for (k, inp) in inputs.iter().enumerate() {
-                let sighash = self.input_sighash(chain_id, &txid, k);
-                if let Unlock::MlDsa44(witness) = &inp.unlock {
-
-                    // One encoding for this condition; the inherited Ed25519 slots are reserved.
-                    if inp.pubkey != [0; 32] || inp.sig != [0; 64] || inp.anyone_can_pay {
-                        return Err(Error::Invalid("noncanonical ML-DSA input"));
-                    }
-                    pqc::verify(chain_id, witness, &sighash)?;
-                    continue;
-                }
-                verify(&inp.pubkey, &inp.sig, &sighash)?;
-                if let Unlock::Multi2 { pubkey2, sig2 } = &inp.unlock {
-                    verify(pubkey2, sig2, &sighash)?;
-                }
+                self.check_input_signature(chain_id, &txid, k, inp)?;
             }
         }
         Ok(())
+    }
+
+    pub(crate) fn check_input_signature(
+        &self,
+        chain_id: &Hash,
+        txid: &Hash,
+        k: usize,
+        inp: &Input,
+    ) -> Result<(), Error> {
+        let sighash = self.input_sighash(chain_id, txid, k);
+        match &inp.unlock {
+            Unlock::MlDsa44(witness) => {
+                // The inherited Ed25519 slots are reserved for the post-quantum conditions.
+                if inp.pubkey != [0; 32] || inp.sig != [0; 64] || inp.anyone_can_pay {
+                    return Err(Error::Invalid("noncanonical ML-DSA input"));
+                }
+                pqc::verify(chain_id, witness, &sighash)
+            }
+            Unlock::SnovaIk(witness) => {
+                if inp.pubkey != [0; 32] || inp.sig != [0; 64] || inp.anyone_can_pay {
+                    return Err(Error::Invalid("noncanonical SNOVA input"));
+                }
+                snova::verify(chain_id, witness, &sighash)
+            }
+            Unlock::Multi2 { pubkey2, sig2 } => {
+                verify(&inp.pubkey, &inp.sig, &sighash)?;
+                verify(pubkey2, sig2, &sighash)
+            }
+            _ => verify(&inp.pubkey, &inp.sig, &sighash),
+        }
     }
 
     /// Checks without signatures: amounts, empty transfers, duplicate inputs.
@@ -594,6 +636,13 @@ fn encode_v2_input(w: &mut Writer, inp: &Input, with_sigs: bool) {
                 w.raw(&witness.signature);
             }
         }
+        Unlock::SnovaIk(witness) => {
+            w.u8(10 | flag);
+            w.raw(&witness.public);
+            if with_sigs {
+                w.raw(&witness.signature);
+            }
+        }
     }
 }
 
@@ -615,6 +664,10 @@ fn decode_v2_input(r: &mut Reader, inp: &mut Input) -> Result<(), Error> {
         9 => Unlock::MlDsa44(Box::new(pqc::Witness {
             public: r.take(1312)?.try_into().unwrap(),
             signature: r.take(2420)?.try_into().unwrap(),
+        })),
+        10 => Unlock::SnovaIk(Box::new(snova::Witness {
+            public: r.take(snova::PUBLIC_BYTES)?.try_into().unwrap(),
+            signature: r.take(snova::SIGNATURE_BYTES)?.try_into().unwrap(),
         })),
         _ => return Err(Error::Decode("unlock kind")),
     };

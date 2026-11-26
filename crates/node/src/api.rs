@@ -121,6 +121,8 @@ pub fn answer(shared: &Shared, method: &str, path: &str, body: &[u8], ip: IpAddr
                 "version": crate::node::VERSION, "mempool": st.mempool.len(),
                 "ml_dsa_activation_height": st.chain.net.ml_dsa_height,
                 "ml_dsa_active": st.chain.net.ml_dsa_active_at(st.chain.height()),
+                "snova_active": st.chain.net.is_snova_lab(),
+                "snova_backend": st.chain.net.is_snova_lab().then(requant_consensus::snova::verification_backend),
                 "feerate": st.mempool.rate_for(crate::node::TEMPLATE_TX_BYTES * 3),
             }),
         ),

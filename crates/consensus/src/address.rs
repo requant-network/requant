@@ -101,6 +101,7 @@ pub fn hrp(net: &Network) -> &'static str {
         "test" => "trq",
         "regtest" => "rqrt",
         "pqc-lab" => "rqpl",
+        "snova-lab" => "rqsl",
         _ => "rq",
     }
 }
@@ -118,10 +119,9 @@ pub fn parse_address(net: &Network, s: &str) -> Result<Hash, &'static str> {
         return Err("address is for another network");
     }
     match data.first() {
-        Some(0) => convert_bits(&data[1..], 5, 8, false)
-            .and_then(|v| v.try_into().ok())
-            .ok_or("bad address payload"),
+        Some(0) => convert_bits(&data[1..], 5, 8, false).and_then(|v| v.try_into().ok()).ok_or("bad address payload"),
         Some(1) if net.is_pqc_lab() => crate::pqc::parse_address(s),
+        Some(1) if net.is_snova_lab() => crate::snova::parse_address(s),
         _ => Err("unknown address version"),
     }
 }

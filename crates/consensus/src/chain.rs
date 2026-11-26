@@ -165,6 +165,9 @@ pub fn check_activation(net: &Network, tx: &Tx, height: u64) -> Result<(), Error
     if tx.uses_ml_dsa() && !net.ml_dsa_active_at(height) {
         return Err(Error::Invalid("ML-DSA is not active at this height"));
     }
+    if tx.uses_snova() && !net.is_snova_lab() {
+        return Err(Error::Invalid("SNOVA is disabled on this chain"));
+    }
     if tx.is_v2() && height < net.conditions_height {
         return Err(Error::Invalid("conditions and time locks are not active at this height"));
     }
@@ -693,7 +696,7 @@ impl Chain {
         // cheapest first: structure, parent and header context, the claim (real work), then signatures
         block.check_structure(&self.net)?;
         self.check_header(&block, now, verify)?;
-        block.txs.iter().try_for_each(|t| t.check_signatures(&self.net.chain_id))?;
+        block.check_signatures(&self.net, self.threads)?;
         let parent = &self.entries[&block.header.prev];
         let entry = Entry {
             height: block.header.height,

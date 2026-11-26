@@ -175,11 +175,27 @@ impl Network {
         self.name == "pqc-lab" && self.chain_id == crate::pqc::chain_id()
     }
 
+    pub fn snova_lab() -> Self {
+        let mut net = Self::regtest();
+        net.name = "snova-lab";
+        net.chain_id = crate::snova::chain_id();
+        net
+    }
+
+    pub fn is_snova_lab(&self) -> bool {
+        self.name == "snova-lab" && self.chain_id == crate::snova::chain_id()
+    }
+
+    pub fn is_local_lab(&self) -> bool {
+        self.is_pqc_lab() || self.is_snova_lab()
+    }
+
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
             "test" => Some(Self::test()),
             "regtest" => Some(Self::regtest()),
             "pqc-lab" => Some(Self::pqc_lab()),
+            "snova-lab" => Some(Self::snova_lab()),
             _ => None,
         }
     }

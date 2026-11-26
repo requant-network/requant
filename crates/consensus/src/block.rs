@@ -139,7 +139,46 @@ impl Block {
     /// transaction shapes and signatures. The claim and everything contextual are checked by the chain.
     pub fn check_standalone(&self, net: &Network) -> Result<(), Error> {
         self.check_structure(net)?;
-        self.txs.iter().try_for_each(|t| t.check_signatures(&net.chain_id))
+        self.check_signatures(net, 1)
+    }
+
+    pub(crate) fn check_signatures(&self, net: &Network, threads: usize) -> Result<(), Error> {
+        let serial = || self.txs.iter().try_for_each(|tx| tx.check_signatures(&net.chain_id));
+        if threads <= 1 || !net.is_snova_lab() {
+            return serial();
+        }
+        let transfers = self.txs.iter().filter_map(|tx| match tx {
+            Tx::Transfer { inputs, .. } => Some((tx, inputs)),
+            Tx::Coinbase { .. } => None,
+        });
+        let inputs: usize = transfers.clone().map(|(_, inputs)| inputs.len()).sum();
+        let workers = threads.min(12).min(inputs.div_ceil(32));
+        if workers <= 1 {
+            return serial();
+        }
+        let transfers: Vec<_> = transfers.map(|(tx, inputs)| (tx, tx.txid(), inputs)).collect();
+        type Check<'a> = (&'a Tx, &'a Hash, usize, &'a crate::tx::Input);
+        let jobs: Vec<Check<'_>> = transfers
+            .iter()
+            .flat_map(|(tx, id, inputs)| inputs.iter().enumerate().map(move |(index, input)| (*tx, id, index, input)))
+            .collect();
+        let check = |batch: &[Check<'_>]| {
+            batch
+                .iter()
+                .try_for_each(|&(tx, id, index, input)| tx.check_input_signature(&net.chain_id, id, index, input))
+        };
+        // Contiguous batches and ordered joins preserve the first reported error.
+        std::thread::scope(|scope| {
+            let mut batches = jobs.chunks(jobs.len().div_ceil(workers));
+            let local = batches.next().unwrap();
+            let handles: Vec<_> = batches.map(|batch| scope.spawn(|| check(batch))).collect();
+            let mut result = check(local);
+            for handle in handles {
+                let outcome = handle.join().unwrap_or(Err(Error::Invalid("signature verification worker panicked")));
+                result = result.and(outcome);
+            }
+            result
+        })
     }
 
     /// [`Block::check_standalone`] without the signatures (cheap): version, size, piece length, `tx_root`,

@@ -247,3 +247,27 @@ on the same core took about 0.156 ms to decode and validate a signed
 transfer. The measurement scopes differ. SQIsign was measured through
 the signature API and used no Requant transaction or block format.
 [Official SQIsign v3 specification](https://sqisign.org/spec/sqisign-20260901.pdf).
+
+## Local SNOVA-I-K qualification
+
+Start a node with a dedicated directory, then create an encrypted SNOVA-I-K
+key file. The profile has its own chain ID, loopback P2P port 19654, loopback
+RPC port 19655 and `rqsl` addresses.
+
+    requantd --network snova-lab --datadir ./snova-check --threads 4
+    requant-wallet --network snova-lab pqc-keygen snova.key
+    requant-wallet --network snova-lab pqc-address snova.key
+
+Fund the address with laboratory RQT. To spend it, run
+`requant-wallet --network snova-lab pqc-send snova.key ADDRESS AMOUNT`.
+Keep the encrypted backup and its passphrase. SNOVA-I-K v3.1 uses
+a 376-byte public key and a 528-byte signature. It is a
+[NIST round 3 candidate](https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures).
+ReQuant supports it on `snova-lab`.
+
+The node divides the block's input signature checks among its configured
+workers, up to 12 for large blocks. For builds with x86-64 SIMD support,
+the node selects AVX-512 or AVX2 when the CPU and operating system support
+the required features. The portable path is available on other builds.
+The AVX-512 path uses eight-way SHAKE for key expansion and AVX2 field
+arithmetic. RPC `getinfo` reports the selected path in `snova_backend`.

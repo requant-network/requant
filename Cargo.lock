@@ -781,6 +781,7 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 name = "requant-consensus"
 version = "0.1.0"
 dependencies = [
+ "cc",
  "ed25519-dalek",
  "getrandom 0.4.3",
  "hex",

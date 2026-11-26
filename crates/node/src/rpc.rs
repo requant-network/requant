@@ -254,6 +254,7 @@ pub(crate) fn tx_json(st: &crate::node::State, tx: &Tx, height: Option<u64>) -> 
                     let unlock = match &i.unlock {
                         Unlock::Key => json!({"kind": "key"}),
                         Unlock::MlDsa44(_) => json!({"kind": "ml-dsa-44-experimental"}),
+                        Unlock::SnovaIk(_) => json!({"kind": "snova-i-k"}),
                         Unlock::Multi2 { pubkey2, .. } => json!({"kind": "multi2", "pubkey2": hex(pubkey2)}),
                         Unlock::HtlcClaim { htlc, preimage } => {
                             json!({"kind": "htlc-claim", "hash": hex(&htlc.hash), "preimage": hex(preimage), "timeout": htlc.timeout})
@@ -418,6 +419,8 @@ fn call(shared: &Shared, method: &str, p: &[Value]) -> Result<Value, String> {
                 "network": st.chain.net.name,
                 "ml_dsa_activation_height": st.chain.net.ml_dsa_height,
                 "ml_dsa_active": st.chain.net.ml_dsa_active_at(st.chain.height()),
+                "snova_active": st.chain.net.is_snova_lab(),
+                "snova_backend": st.chain.net.is_snova_lab().then(requant_consensus::snova::verification_backend),
                 "height": st.chain.height(),
                 "headers": st.headers.height(),
                 "tip": hex(&st.chain.tip()),

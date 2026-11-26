@@ -218,7 +218,7 @@ fn restored_wallet_spends_after_legacy_migration() {
     // v1 header + kind + count + outpoint + reserved Ed25519 slots + v2 locks.
     let tag = 4 + 1 + 1 + 36 + 96 + 12;
     assert_eq!(unknown[tag], 9);
-    unknown[tag] = 10;
+    unknown[tag] = 0x7f;
     assert_eq!(Tx::decode_exact(&unknown), Err(Error::Decode("unlock kind")));
     unknown[tag] = 9 | 0x80;
     assert_eq!(

@@ -60,7 +60,7 @@
 //! Either: balance, history [N], coins of an ADDRESS, KEYFILE or WALLET; tx TXID;
 //! send WALLET|KEYFILE ADDRESS AMOUNT|all [ADDRESS AMOUNT]...; consolidate WALLET|KEYFILE.
 //!
-//! Options: --network test|regtest|pqc-lab (default test, or the wallet's), --rpc HOST:PORT, --fee-rate
+//! Options: --network test|regtest|pqc-lab|snova-lab (default test, or the wallet's), --rpc HOST:PORT, --fee-rate
 //! ATOMS_PER_BYTE|fast|normal|slow (default normal: the node's `estimatefee` for 3 blocks), --api
 //! http://HOST:PORT (a node's public API instead of RPC: no node of one's own needed), --yes (send
 //! without asking), --out FILE, --tron-api URL (a TRON node's HTTP API for USDT swaps), --rpc-cookie FILE (the node's `.cookie`, when it runs with `--rpc-cookie`).
@@ -132,10 +132,10 @@ fn refuse_existing(path: &str) {
     }
 }
 
-fn load_pqc_key(path: &str) -> requant_consensus::pqc::Key {
+fn load_pqc_key(net: &Network, path: &str) -> requant_wallet::pqc::LabKey {
     let text = read(path);
     let pass = passphrase(&format!("passphrase for {path}: "), false);
-    requant_wallet::pqc::open(&text, &pass).unwrap_or_else(|e| die(&e))
+    requant_wallet::pqc::LabKey::open(net, &text, &pass).unwrap_or_else(|e| die(&e))
 }
 
 fn load_key(path: &str) -> SigningKey {
@@ -509,23 +509,25 @@ fn main() {
     });
     let net_name = net_opt.or(wallet_net).unwrap_or_else(|| "test".into());
     let net = Network::by_name(&net_name).unwrap_or_else(|| die("unknown network"));
-    let pqc_lab = net.is_pqc_lab();
+    let pqc_lab = net.is_local_lab();
     let default_rpc = match net.name {
         "test" => "127.0.0.1:19334",
         "pqc-lab" => "127.0.0.1:19555",
+        "snova-lab" => "127.0.0.1:19655",
         _ => "127.0.0.1:19445",
     };
     let rpc_s = rpc_opt.unwrap_or_else(|| default_rpc.into());
     let rpc = || -> Backend {
         if pqc_lab {
-            let addr: std::net::SocketAddr = rpc_s.parse().unwrap_or_else(|_| die("pqc-lab RPC requires a loopback IP address"));
+            let addr: std::net::SocketAddr =
+                rpc_s.parse().unwrap_or_else(|_| die("lab RPC requires a loopback IP address"));
             if api.is_some() || !addr.ip().is_loopback() {
-                die("pqc-lab requires loopback RPC");
+                die("lab network requires loopback RPC");
             }
             let backend = Backend::Rpc(addr);
-            let info = backend.call("getinfo", json!([])).unwrap_or_else(|e| die(&format!("pqc-lab RPC: {e}")));
+            let info = backend.call("getinfo", json!([])).unwrap_or_else(|e| die(&format!("{} RPC: {e}", net.name)));
             if info["network"] != net.name {
-                die("RPC is not a pqc-lab node");
+                die(&format!("RPC is not a {} node", net.name));
             }
             return backend;
         }
@@ -1441,41 +1443,41 @@ fn main() {
         }
         ["pqc-keygen", path] if pqc_lab => {
             if plain {
-                die("pqc-lab keys require encryption");
+                die("post-quantum lab keys require encryption");
             }
             refuse_existing(path);
             let seed = Zeroizing::new(random::<32>());
             let pass = passphrase("new passphrase: ", true);
-            let sealed = requant_wallet::pqc::seal(&seed, &pass, &random(), &random()).unwrap_or_else(|e| die(&e));
+            let (key, sealed) = requant_wallet::pqc::LabKey::create(&net, &seed, &pass, &random(), &random())
+                .unwrap_or_else(|e| die(&e));
             write_file(path, &sealed);
-            let key = requant_consensus::pqc::key_from_seed(&seed);
-            println!("address  {}", requant_consensus::pqc::address(&key));
+            println!("address  {}", key.address());
         }
         ["pqc-address", path] if pqc_lab => {
-            println!("address  {}", requant_consensus::pqc::address(&load_pqc_key(path)));
+            println!("address  {}", load_pqc_key(&net, path).address());
         }
         ["pqc-send", path, to, amount] if pqc_lab => {
             let destination = parse_address(&net, to).unwrap_or_else(|e| die(e));
             let amount = parse_amount(amount).unwrap_or_else(|e| die(e));
-            let key = load_pqc_key(path);
-            let owner = requant_consensus::pqc::key_owner(&key);
+            let key = load_pqc_key(&net, path);
+            let owner = key.owner();
             let backend = rpc();
             let spendable: Vec<_> = coins(&backend, &owner).into_iter().filter(|c| c.1).map(|c| c.0).collect();
-            let (mut tx, chosen, fee) = requant_wallet::pqc::plan(&key, &spendable, destination, amount, rate())
+            let (mut tx, chosen, fee) = key.plan(&spendable, destination, amount, rate())
                 .unwrap_or_else(|e| die(&e));
             println!("send {} lab RQT to {to}", format_amount(amount));
             if let Some(change) = tx.outputs().get(1) {
-                println!("change {} lab RQT to {}", format_amount(change.value), requant_consensus::pqc::address(&key));
+                println!("change {} lab RQT to {}", format_amount(change.value), key.address());
             }
             println!("fee {} lab RQT, {} bytes", format_amount(fee), tx.encode().len());
             confirm("send?", yes);
             check_coins(&backend, &chosen.iter().map(|c| (c.op, c.value, c.owner)).collect::<Vec<_>>());
             for index in 0..chosen.len() {
-                requant_consensus::pqc::sign(&mut tx, index, &key).unwrap_or_else(|e| die(&e.to_string()));
+                key.sign(&net, &mut tx, index).unwrap_or_else(|e| die(&e.to_string()));
             }
             println!("sent, txid {}", send(&backend, &tx));
         }
-        ["pqc-keygen" | "pqc-address" | "pqc-send", ..] if !pqc_lab => die("use --network pqc-lab for ML-DSA"),
+        ["pqc-keygen" | "pqc-address" | "pqc-send", ..] if !pqc_lab => die("use --network pqc-lab or --network snova-lab"),
         // ---- single keys ------------------------------------------------------------------------
         ["keygen", path] => {
             refuse_existing(path);
@@ -1696,8 +1698,8 @@ fn main() {
             "       | swap buy MAKER AMOUNT SRC --out SWAP | swap buy-ln MAKER AMOUNT SRC --out SWAP | swap status SWAP\n",
             "       | swap claim SWAP SRC | swap refund SWAP BTC_ADDRESS\n",
             "       | swap buy-usdt MAKER AMOUNT SRC --out SWAP | swap lock SWAP | swap refund SWAP | swap withdraw SWAP TRON_ADDRESS\n",
-            "pqc-lab: pqc-keygen KEY | pqc-address KEY | pqc-send KEY ADDRESS AMOUNT\n",
-            "options: --network test|regtest|pqc-lab (default test, or the wallet's) --rpc HOST:PORT\n",
+            "pqc-lab / snova-lab: pqc-keygen KEY | pqc-address KEY | pqc-send KEY ADDRESS AMOUNT\n",
+            "options: --network test|regtest|pqc-lab|snova-lab (default test, or the wallet's) --rpc HOST:PORT\n",
             "         --fee-rate ATOMS_PER_BYTE|fast|normal|slow (default normal: the node's estimate) --yes --out FILE"
         )),
     }

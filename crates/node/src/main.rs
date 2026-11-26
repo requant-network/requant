@@ -1,6 +1,6 @@
 //! `requantd`: the Requant full node.
 //!
-//! requantd [--network test|regtest|pqc-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...
+//! requantd [--network test|regtest|pqc-lab|snova-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...
 //!          [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS] [--rpc-token-file FILE]
 //!          [--no-discover] [--explorer ADDR] [--version]
 //!          [--pool ADDR --pool-key FILE [--pool-fee PERCENT] [--pool-share-bits N] [--pool-min-payout RQT]
@@ -150,19 +150,20 @@ fn main() {
         }
         k += 2;
     }
-    let pqc_lab = net.is_pqc_lab();
-    if pqc_lab {
+    let local_lab = net.is_local_lab();
+    if local_lab {
         if datadir.is_none() {
-            usage("pqc-lab requires an explicit --datadir");
+            usage(&format!("{} requires an explicit --datadir", net.name));
         }
         discover = false;
     }
     let default_port = match net.name {
         "test" => 19333,
         "pqc-lab" => 19554,
+        "snova-lab" => 19654,
         _ => 19444,
     };
-    let default_listen = if pqc_lab { "127.0.0.1" } else { "0.0.0.0" };
+    let default_listen = if local_lab { "127.0.0.1" } else { "0.0.0.0" };
     let listen = listen.unwrap_or_else(|| format!("{default_listen}:{default_port}"));
     let rpc = rpc.unwrap_or_else(|| format!("127.0.0.1:{}", default_port + 1));
     let max_reorg = max_reorg.unwrap_or_else(|| default_max_reorg(&net));
@@ -253,7 +254,7 @@ fn usage(msg: &str) -> ! {
         eprintln!("requantd: {msg}");
     }
     eprintln!(
-        "usage: requantd [--network test|regtest|pqc-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...\n\
+        "usage: requantd [--network test|regtest|pqc-lab|snova-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...\n\
          \x20               [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS]
 \n                         [--rpc-token-file FILE] [--rpc-cookie] [--reject-dust-outputs] [--no-discover] [--explorer ADDR] [--auto-update] [--version]
                          [--faucet-key FILE [--faucet-amount RQT] [--faucet-daily RQT]] [--notify-url URL] [--notify-telegram TOKEN:CHAT | --notify-telegram-file FILE] [--max-upload 50G]"

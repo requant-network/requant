@@ -3,3 +3,6 @@ Copyright 2026 danifest751
 
 This product includes code first written by the same author in the Abacus research repository
 (https://github.com/requant-network/Abacus), published there under the MIT License.
+
+This product includes MIT-licensed SNOVA code from https://github.com/PQCLAB-SNOVA/SNOVA.
+See crates/consensus/vendor/snova/LICENSE for the copyright and license.

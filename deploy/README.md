@@ -5,7 +5,9 @@ data `/var/lib/requant`, P2P port 19333 open, JSON-RPC on 127.0.0.1:19334 only).
 
 ## Build
 
-A static binary runs on any x86-64 Linux:
+A static binary runs on any x86-64 Linux. Install a C toolchain for the target
+(for example `musl-gcc` on a glibc host). The node selects the signature
+verification backend at runtime.
 
 ```sh
 rustup target add x86_64-unknown-linux-musl

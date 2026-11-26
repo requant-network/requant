@@ -712,7 +712,7 @@ impl State {
     pub fn new_work(&mut self, payee: &Hash) -> (Block, Hash) {
         let (txs, fees) = self.mempool.select(TEMPLATE_TX_BYTES);
         let net = &self.chain.net;
-        let time = if net.name == "regtest" || net.is_pqc_lab() {
+        let time = if net.name == "regtest" || net.is_local_lab() {
             // on-schedule timestamps keep the regtest difficulty constant however fast blocks come
             net.genesis_time + net.spacing as u64 * (self.chain.height() + 1)
         } else {
@@ -1259,8 +1259,8 @@ fn load_bans(path: &std::path::Path) -> HashMap<IpAddr, u64> {
 
 /// Open storage, replay it, and start listening, connecting, RPC and mining as configured.
 pub fn start(cfg: Config) -> io::Result<Handle> {
-    let pqc_lab = cfg.net.is_pqc_lab();
-    if pqc_lab
+    let local_lab = cfg.net.is_local_lab();
+    if local_lab
         && (!cfg.listen.ip().is_loopback()
             || cfg.rpc.is_some_and(|addr| !addr.ip().is_loopback())
             || cfg.connect.iter().any(|peer| !peer.parse::<SocketAddr>().is_ok_and(|addr| addr.ip().is_loopback()))
@@ -1272,11 +1272,14 @@ pub fn start(cfg: Config) -> io::Result<Handle> {
             || cfg.notify.url.is_some()
             || cfg.notify.telegram.is_some())
     {
-        return Err(io::Error::new(io::ErrorKind::InvalidInput, "pqc-lab permits only local P2P and RPC"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("{} permits only local P2P and RPC", cfg.net.name),
+        ));
     }
     let dir = cfg.datadir.join(cfg.net.name);
     // a just-installed update that keeps failing is rolled back before anything else (see `release`)
-    if !pqc_lab {
+    if !local_lab {
         crate::release::startup_check(&dir.join("update"));
     }
     // the work-function code as built here must agree with the reference before it judges any block
@@ -1340,7 +1343,7 @@ pub fn start(cfg: Config) -> io::Result<Handle> {
     for (id, header) in chain.best_headers() {
         headers.add_known(id, header);
     }
-    let allow_local = cfg.net.name == "regtest" || pqc_lab;
+    let allow_local = cfg.net.name == "regtest" || local_lab;
     let listener = TcpListener::bind(cfg.listen)?;
     let p2p = listener.local_addr()?;
     let mut state = State {

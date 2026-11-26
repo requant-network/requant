@@ -7,8 +7,9 @@ pub mod chain;
 pub mod codec;
 pub mod headers;
 pub mod params;
-pub mod pqc;
 pub mod pow;
+pub mod pqc;
+pub mod snova;
 pub mod tx;
 pub mod u256;
 
