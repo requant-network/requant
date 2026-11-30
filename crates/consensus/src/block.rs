@@ -144,7 +144,7 @@ impl Block {
 
     pub(crate) fn check_signatures(&self, net: &Network, threads: usize) -> Result<(), Error> {
         let serial = || self.txs.iter().try_for_each(|tx| tx.check_signatures(&net.chain_id));
-        if threads <= 1 || !net.is_snova_lab() {
+        if threads <= 1 || !net.snova_active_at(self.header.height) {
             return serial();
         }
         let transfers = self.txs.iter().filter_map(|tx| match tx {
@@ -182,7 +182,7 @@ impl Block {
     }
 
     /// [`Block::check_standalone`] without the signatures (cheap): version, size, piece length, `tx_root`,
-    /// coinbase placement and height, transaction shapes.
+    /// coinbase placement and height, transaction shapes and feature activation.
     pub fn check_structure(&self, net: &Network) -> Result<(), Error> {
         if self.header.version != BLOCK_VERSION {
             return Err(Error::Invalid("block version"));
@@ -203,7 +203,11 @@ impl Block {
         if self.txs[1..].iter().any(Tx::is_coinbase) {
             return Err(Error::Invalid("second coinbase"));
         }
-        self.txs.iter().try_for_each(Tx::check_shape)
+        for tx in &self.txs {
+            tx.check_shape()?;
+            crate::chain::check_activation(net, tx, self.header.height)?;
+        }
+        Ok(())
     }
 }
 

@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "requant-node"
-version = "0.18.3"
+version = "0.18.4"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.2.15",

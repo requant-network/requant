@@ -59,6 +59,8 @@ fn public_api() {
     assert_eq!(code, 200);
     assert!(head.contains("Access-Control-Allow-Origin: *"), "{head}");
     assert_eq!(info["network"], "regtest");
+    assert_eq!(info.get("snova_activation_height"), Some(&Value::Null));
+    assert_eq!(info["snova_active"], false);
     assert_eq!(http(explorer, "OPTIONS", "/api/tx", "").0, 204);
     // hex with a non-ASCII character is a bad request, not a panic with the node's lock held
     for (verb, path, body) in

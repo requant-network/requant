@@ -49,7 +49,8 @@ fn pqc_mixed_block_relay() {
 
 #[test]
 fn snova_mixed_block_relay() {
-    let net = Network::snova_lab();
+    let mut net = Network::snova_lab();
+    net.snova_height = Some(net.maturity + 4);
     let key = snova::Key::from_seed(&[42; 32]).unwrap();
     mixed_block_relay(
         net.clone(),
@@ -83,8 +84,9 @@ fn mixed_block_relay(
 
     let rpc_b = b.rpc.unwrap();
     let info = request(rpc_b, "getinfo", json!([])).unwrap();
-    assert_eq!(info["snova_active"], net.is_snova_lab());
-    if net.is_snova_lab() {
+    assert_eq!(info["snova_activation_height"], json!(net.snova_height));
+    assert_eq!(info["snova_active"], net.snova_active_at(info["height"].as_u64().unwrap()));
+    if net.snova_height.is_some() {
         assert_eq!(info["snova_backend"], snova::verification_backend());
     }
     let list = request(rpc_b, "utxos", json!([hex(&miner)])).unwrap();
@@ -108,6 +110,15 @@ fn mixed_block_relay(
         outputs: vec![Output { value: tranche - FEE, pkh: [14; 32] }],
     };
     sign(&mut pq);
+    if let Some(activation) = net.snova_height {
+        let refusal = request(rpc_b, "sendtx", json!([hex(&pq.encode())])).unwrap_err();
+        assert!(refusal.to_string().contains("SNOVA is not active at this height"), "{refusal}");
+        assert_eq!(b.shared.lock().unwrap().mempool.len(), 0);
+        assert_eq!(height(&b), activation - 2);
+        mine_and_sync(&a, &b, &miner, &[]);
+        let info = request(rpc_b, "getinfo", json!([])).unwrap();
+        assert_eq!(info["snova_active"], false);
+    }
     let mut altered = pq.clone();
     if let Tx::Transfer { outputs, .. } = &mut altered {
         outputs[0].value -= 1;
@@ -125,6 +136,11 @@ fn mixed_block_relay(
     relay(&b, &a, &pq);
     relay(&b, &a, &ed);
     mine_and_sync(&a, &b, &miner, &[pq.txid(), ed.txid()]);
+    if let Some(activation) = net.snova_height {
+        let info = request(rpc_b, "getinfo", json!([])).unwrap();
+        assert_eq!(info["height"], activation);
+        assert_eq!(info["snova_active"], true);
+    }
     assert_eq!(b.shared.lock().unwrap().mempool.len(), 0);
     assert!(request(rpc_b, "sendtx", json!([hex(&pq.encode())])).is_err());
 

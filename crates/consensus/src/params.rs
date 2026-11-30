@@ -50,6 +50,8 @@ pub const TEST_CONDITIONS_HEIGHT: u64 = 1400;
 pub const TEST_CONTRACTS_HEIGHT: u64 = 4700;
 /// Set in a coordinated release after the pool and testnet validators are upgraded.
 pub const TEST_ML_DSA_HEIGHT: Option<u64> = None;
+/// Set in a coordinated release after the pool and testnet validators are upgraded.
+pub const TEST_SNOVA_HEIGHT: Option<u64> = None;
 /// Height from which the test network's target follows the parent's target with a bounded solve time
 /// (CHAIN.md §7; node 0.18.0). Below it the genesis-anchored rule let a four-day stall turn into thousands
 /// of blocks at `pow_limit`.
@@ -87,6 +89,8 @@ pub struct Network {
     pub contracts_height: u64,
     /// First block that may spend ML-DSA-44 outputs. None leaves the rule disabled.
     pub ml_dsa_height: Option<u64>,
+    /// First block that may spend SNOVA-I-K outputs. None leaves the rule disabled.
+    pub snova_height: Option<u64>,
     /// First height whose target follows the parent's target block by block (CHAIN.md §7). 0 on networks
     /// that have it from genesis.
     pub relative_height: u64,
@@ -124,6 +128,7 @@ impl Network {
             conditions_height: 0,
             contracts_height: 0,
             ml_dsa_height: None,
+            snova_height: None,
             relative_height: 0,
             min_chain_work: U256::ZERO,
         }
@@ -141,6 +146,7 @@ impl Network {
         // revocable outputs, revocable HTLCs and anyone-can-pay come at this height (node 0.16.0)
         n.contracts_height = TEST_CONTRACTS_HEIGHT;
         n.ml_dsa_height = TEST_ML_DSA_HEIGHT;
+        n.snova_height = TEST_SNOVA_HEIGHT;
         // difficulty follows the parent's target from this height (node 0.18.0)
         n.relative_height = TEST_RELATIVE_HEIGHT;
         n
@@ -179,7 +185,12 @@ impl Network {
         let mut net = Self::regtest();
         net.name = "snova-lab";
         net.chain_id = crate::snova::chain_id();
+        net.snova_height = Some(0);
         net
+    }
+
+    pub fn snova_active_at(&self, height: u64) -> bool {
+        self.snova_height.is_some_and(|start| height >= start)
     }
 
     pub fn is_snova_lab(&self) -> bool {

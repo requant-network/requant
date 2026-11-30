@@ -1,4 +1,4 @@
-//! SNOVA-I-K v3.1 spending on the isolated snova-lab network.
+//! SNOVA-I-K v3.1 spending with chain-specific transaction signatures.
 
 use crate::address::{bech32m_decode, bech32m_encode, convert_bits};
 use crate::params::{tagged, Network};
@@ -96,6 +96,10 @@ pub(crate) fn chain_id() -> Hash {
     tagged("requant/chain", &[b"snova-lab"])
 }
 
+fn supports_chain(chain: &Hash) -> bool {
+    *chain == chain_id() || *chain == tagged("requant/chain", &[b"test"])
+}
+
 pub fn owner(public: &[u8; PUBLIC_BYTES]) -> Hash {
     tagged("requant/snova-i-k/owner/v1", &[public])
 }
@@ -136,7 +140,7 @@ impl Key {
     }
 
     pub fn sign(&self, net: &Network, tx: &mut Tx, index: usize) -> Result<(), Error> {
-        if !net.is_snova_lab() {
+        if net.snova_height.is_none() || !supports_chain(&net.chain_id) {
             return Err(Error::Invalid("SNOVA is disabled on this chain"));
         }
         let message = Tx::sighash(&net.chain_id, &tx.txid(), index as u32);
@@ -186,7 +190,7 @@ fn verify_with(verify: Verifier, witness: &Witness, message: &Hash) -> Result<()
 }
 
 pub(crate) fn verify(chain: &Hash, witness: &Witness, message: &Hash) -> Result<(), Error> {
-    if *chain != chain_id() {
+    if !supports_chain(chain) {
         return Err(Error::Invalid("SNOVA is disabled on this chain"));
     }
     verify_with(backend().1, witness, message)

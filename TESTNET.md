@@ -263,7 +263,11 @@ Fund the address with laboratory RQT. To spend it, run
 Keep the encrypted backup and its passphrase. SNOVA-I-K v3.1 uses
 a 376-byte public key and a 528-byte signature. It is a
 [NIST round 3 candidate](https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures).
-ReQuant supports it on `snova-lab`.
+SNOVA-I-K is active from genesis on `snova-lab`. The testnet activation
+height is unset. The `getinfo` RPC and `/api/info` report
+`snova_activation_height: null` and `snova_active: false` on testnet.
+Mempool and block validation enforce the configured height. An activation
+release needs an agreed height and coordinated node, pool and wallet upgrades.
 
 The node divides the block's input signature checks among its configured
 workers, up to 12 for large blocks. For builds with x86-64 SIMD support,

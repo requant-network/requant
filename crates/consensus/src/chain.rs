@@ -160,13 +160,13 @@ fn read_coin(r: &mut Reader) -> Result<(OutPoint, Coin), Error> {
     Ok((op, Coin { output, height: r.u64()?, coinbase: r.u8()? != 0 }))
 }
 
-/// Kind-2 transfers only from the network's activation height (CHAIN.md §4.1).
+/// Check whether the transfer features are active at the given block height.
 pub fn check_activation(net: &Network, tx: &Tx, height: u64) -> Result<(), Error> {
     if tx.uses_ml_dsa() && !net.ml_dsa_active_at(height) {
         return Err(Error::Invalid("ML-DSA is not active at this height"));
     }
-    if tx.uses_snova() && !net.is_snova_lab() {
-        return Err(Error::Invalid("SNOVA is disabled on this chain"));
+    if tx.uses_snova() && !net.snova_active_at(height) {
+        return Err(Error::Invalid("SNOVA is not active at this height"));
     }
     if tx.is_v2() && height < net.conditions_height {
         return Err(Error::Invalid("conditions and time locks are not active at this height"));

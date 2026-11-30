@@ -4,7 +4,7 @@ use requant_consensus::address::{bech32m_decode, bech32m_encode, parse_address};
 use requant_consensus::block::Block;
 use requant_consensus::chain::{mine, Chain};
 use requant_consensus::params::Network;
-use requant_consensus::pqc;
+use requant_consensus::{pqc, snova};
 use requant_consensus::tx::{pkh, Hash, Input, OutPoint, Output, Tx, Unlock};
 use requant_consensus::Error;
 use std::{hint::black_box, time::Instant};
@@ -99,6 +99,46 @@ fn scheduled_test_signature_is_rejected_before_activation() {
     extend(&mut chain, &[12; 32], vec![]);
     assert_eq!(chain.check_spend(&payment), Ok(FEE));
     extend(&mut chain, &[12; 32], vec![payment]);
+    assert_eq!(chain.height(), activation);
+}
+
+#[test]
+fn scheduled_snova_test_signature_is_rejected_before_activation() {
+    let activation = 5;
+    let testnet = Network::test();
+    assert_eq!(testnet.snova_height, None);
+    assert!(Network::snova_lab().snova_active_at(0));
+    let mut net = Network::regtest();
+    net.chain_id = testnet.chain_id;
+    net.snova_height = Some(activation);
+    let key = snova::Key::from_seed(&[21; 32]).unwrap();
+    let mut chain = Chain::new(net.clone(), 4);
+    let funding = block(&mut chain, &key.owner(), vec![]);
+    let outpoint = OutPoint { txid: funding.txs[0].txid(), vout: 0 };
+    let value = funding.txs[0].outputs()[0].value;
+    chain.accept(funding, NOW).unwrap();
+    while chain.height() < activation - 2 {
+        extend(&mut chain, &[22; 32], vec![]);
+    }
+
+    let mut payment = Tx::Transfer {
+        inputs: vec![key.input(outpoint)],
+        outputs: vec![Output { value: value - FEE, pkh: [23; 32] }],
+    };
+    let inactive = Error::Invalid("SNOVA is not active at this height");
+    assert!(key.sign(&testnet, &mut payment, 0).is_err());
+    key.sign(&net, &mut payment, 0).unwrap();
+    assert_eq!(payment.check_standalone(&testnet.chain_id), Ok(()));
+    assert_eq!(payment.check_standalone(&Network::snova_lab().chain_id), Err(Error::Invalid("bad SNOVA signature")));
+    assert_eq!(requant_consensus::chain::check_activation(&testnet, &payment, activation), Err(inactive));
+    assert_eq!(chain.check_spend(&payment), Err(inactive));
+    let early = block(&mut chain, &[22; 32], vec![payment.clone()]);
+    assert_eq!(chain.accept(early, NOW), Err(inactive));
+    assert_eq!(chain.height(), activation - 2);
+
+    extend(&mut chain, &[22; 32], vec![]);
+    assert_eq!(chain.check_spend(&payment), Ok(FEE));
+    extend(&mut chain, &[22; 32], vec![payment]);
     assert_eq!(chain.height(), activation);
 }
 
