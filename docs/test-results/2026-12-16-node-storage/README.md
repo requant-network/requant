@@ -6,7 +6,7 @@ No public node binary or consensus rule was changed by these runs.
 ## Results
 
 - macOS, Rust 1.87.0, `cargo test --locked -p requant-node` — exit 0,
-  47 tests passed. This full regression ran before the test-only index comparison
+  45 tests passed. This full regression ran before the test-only index comparison
   was expanded. Production `node.rs` and `store.rs` were identical to the final
   candidate. See `macos-node.log`.
 - Final candidate, macOS, `cargo test --locked -p requant-node --lib storage_failure_tests -- --nocapture`
