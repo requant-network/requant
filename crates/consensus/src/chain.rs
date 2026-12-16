@@ -11,6 +11,23 @@ use crate::Error;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+// Local cache format only; block/transaction encoding and chain IDs do not change.
+const SNAPSHOT_MAGIC: &[u8; 8] = b"RQCHAIN2";
+
+/// Bind cached valid/invalid decisions to the transfer and signature activation schedule.
+/// Bump this domain version if the meaning of these cached validation rules changes.
+fn activation_fingerprint(net: &Network) -> Hash {
+    let mut w = Writer::default();
+    w.raw(&net.chain_id);
+    w.u64(net.conditions_height);
+    w.u64(net.contracts_height);
+    for height in [net.ml_dsa_height, net.snova_height] {
+        w.u8(u8::from(height.is_some()));
+        w.u64(height.unwrap_or(0));
+    }
+    tagged("requant/snapshot/activation-v1", &[&w.0])
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Coin {
     pub output: Output,
@@ -198,7 +215,9 @@ impl Chain {
     /// reads them from its block file). Restored by [`Chain::restore`].
     pub fn snapshot(&self) -> Vec<u8> {
         let mut w = Writer::default();
+        w.raw(SNAPSHOT_MAGIC);
         w.raw(&self.net.chain_id);
+        w.raw(&activation_fingerprint(&self.net));
         w.u64(self.entries.len() as u64);
         for (id, e) in &self.entries {
             w.raw(id);
@@ -235,8 +254,14 @@ impl Chain {
     pub fn restore(net: Network, threads: usize, bytes: &[u8]) -> Result<Chain, Error> {
         let mut c = Chain::new(net, threads);
         let mut r = Reader::new(bytes);
+        if r.take(SNAPSHOT_MAGIC.len())? != SNAPSHOT_MAGIC {
+            return Err(Error::Invalid("legacy or unknown chain snapshot; replay required"));
+        }
         if r.arr32()? != c.net.chain_id {
             return Err(Error::Invalid("snapshot of another network"));
+        }
+        if r.arr32()? != activation_fingerprint(&c.net) {
+            return Err(Error::Invalid("snapshot activation rules changed; replay required"));
         }
         let genesis_id = c.tip();
         let n = r.u64()?;

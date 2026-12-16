@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-16",
+  "source_commit": "6aef32566a4eec0e4145d7934de393ccbd1d9aa2",
+  "host": "macOS aarch64",
+  "rustc": "1.90.0",
+  "command": "cargo test --locked -p requant-consensus -p requant-node",
+  "passed": 127,
+  "failed": 0,
+  "ignored": [
+    {
+      "name": "snova::tests::snova_block_signature_timing",
+      "reason": "near-limit block signature benchmark"
+    },
+    {
+      "name": "nist_ml_dsa_44",
+      "reason": "requires the pinned PQC_ACVP_TSV fixture; external vector qualification remains open"
+    }
+  ],
+  "logs": [
+    {
+      "file": "cache-regression-before.log",
+      "sha256": "aefbde73a2667283ace92ffe95536afa09c500e75410db9b2ebd605e154a4edf",
+      "exit_code": 101,
+      "role": "expected regression reproduction against ecb4833066593f0fdf12098473ee13fc8d48be7a"
+    },
+    {
+      "file": "macos-consensus-node.log",
+      "sha256": "42137abd4ea0762b961b0910b7aa92cc9cad7391bc8b3a6ab2d125dbe2fa62e3",
+      "exit_code": 0,
+      "role": "final suite"
+    }
+  ],
+  "limits": [
+    "Source/private-node qualification; no public network activation or deployment.",
+    "No historic-binary or installer/platform matrix qualification.",
+    "No independent cryptographic audit; no mixed-scheme release qualification."
+  ]
+}

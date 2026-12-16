@@ -3,10 +3,12 @@
 //! record is in the block file. With it a node starts by reading the snapshot and replaying only the
 //! records appended after it, instead of every block since genesis.
 //!
-//! Layout: `"RQSNAP01" || LE64 offset || LE32 len` of the last block record covered (checked against the
+//! Layout: `"RQSNAP02" || LE64 offset || LE32 len` of the last block record covered (checked against the
 //! block file on load), then the sections, then `sha256` of everything before. Any mismatch (checksum,
 //! network, a covered record not where the snapshot says, an inconsistent state) discards the snapshot
-//! and the node replays the whole file as before. Written to a temporary file and renamed into place.
+//! and the node replays the whole file as before. Version 02 also binds cached chain validation to
+//! the transfer/signature activation schedule; legacy snapshots require replay. Written to a temporary
+//! file and renamed into place.
 
 use crate::index::TxIndex;
 use crate::store::Bodies;
@@ -18,7 +20,7 @@ use std::io;
 use std::path::Path;
 use tnet::sha256::sha256;
 
-const MAGIC: &[u8; 8] = b"RQSNAP01";
+const MAGIC: &[u8; 8] = b"RQSNAP02";
 
 /// A snapshot read back: the state, and the last block record it covers.
 pub struct Loaded {
