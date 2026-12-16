@@ -1,0 +1,13 @@
+{
+  "passed": 5,
+  "failed": 0,
+  "ignored": 0,
+  "platform": "macOS aarch64",
+  "rust": "1.90.0",
+  "live_network": false,
+  "mainnet_enabled": false,
+  "sha256": {
+    "explorer-http.log": "b14ecd884bf02858992ce160bb02cee9699a32645118b96c7f4e853c5022318c",
+    "explorer-unit.log": "84b71013d3bbbe29eadc9cd1e1f59a14bbdb18f7d8fe38939043688970ca73a3"
+  }
+}
