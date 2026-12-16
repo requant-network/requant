@@ -86,6 +86,7 @@ fn pool_shares_blocks_and_payouts() {
             share_bits: 1,
             min_payout: 100_000_000,
             payout_every: 1,
+            payout_confirmations: 3,
         }),
         auto_update: false,
         release_key: requant_node::release::RELEASE_KEY,

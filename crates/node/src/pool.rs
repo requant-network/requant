@@ -70,6 +70,8 @@ pub struct PoolConfig {
     pub min_payout: u64,
     /// Seconds between payout rounds.
     pub payout_every: u64,
+    /// Best-chain confirmations required for the confirmed payout status; never finality.
+    pub payout_confirmations: u64,
 }
 
 struct Job {
@@ -115,12 +117,11 @@ struct Payout {
     time: u64,
     total: u64,
     outputs: usize,
-    /// Amount per miner, to give back if the transaction can never confirm.
+    /// Committed amount per miner. A missing/conflicting transaction does not release this debt.
     paid: Vec<(Hash, u64)>,
-    /// "pending" (sent, not in a block yet), "confirmed", or "returned" (an input was spent elsewhere, so it
-    /// can never confirm; balances restored).
+    /// pending, confirming, confirmed, held, or legacy_confirmed (awaiting signed-byte recovery).
     status: &'static str,
-    /// The transaction, for sending it again while pending.
+    /// Retained after confirmation so a reorganization can replay this exact payment.
     tx: Option<Tx>,
 }
 
@@ -200,6 +201,10 @@ impl Pool {
             history: VecDeque::new(),
             miner_history: HashMap::new(),
         };
+        if p.cfg.payout_confirmations == 0 {
+            p.pause_ledger(std::io::Error::other("payout confirmations must be positive"));
+            return p;
+        }
         match ledger::lock(&p.path) {
             Ok(lock) => p._ledger_lock = Some(lock),
             Err(e) => {
@@ -255,7 +260,7 @@ impl Pool {
             "miner_history": self.miner_history.iter().map(|(m, v)| (hex(m), json!(v.iter().map(|(t, r)| json!([t, r])).collect::<Vec<_>>()))).collect::<serde_json::Map<_, _>>(),
             "payouts": self.payouts.iter().map(|p| json!([hex(&p.txid), p.time, p.total, p.outputs, p.status,
                 p.paid.iter().map(|(m, a)| json!([hex(m), a])).collect::<Vec<_>>(),
-                p.tx.as_ref().filter(|_| p.status == "pending").map(|t| hex(&t.encode()))])).collect::<Vec<_>>(),
+                p.tx.as_ref().map(|t| hex(&t.encode()))])).collect::<Vec<_>>(),
             "last_payout": self.last_payout,
         });
         v
@@ -345,7 +350,9 @@ impl Pool {
             {
                 let status = match p[4].as_str() {
                     Some("pending") => "pending",
-                    Some("returned") => "returned",
+                    Some("confirming") => "confirming",
+                    Some("held") => "held",
+                    Some("legacy_confirmed") => "legacy_confirmed",
                     _ => "confirmed",
                 };
                 let paid =
@@ -647,41 +654,76 @@ fn maintain(st: &mut State, pool: &mut Pool) {
     }
 }
 
-/// Follow pending payouts: confirmed once in a block; sent again if the mempool lost them while their coins
-/// are unspent; returned to the balances only when a coin they spend was spent by another transaction (then
-/// they can never confirm, so nobody is paid twice).
+/// A positive count is evidence of inclusion in the current best chain, never cached finality.
+fn payout_confirmations(st: &State, id: &Hash) -> u64 {
+    if st.index.tip() != Some(st.chain.tip()) {
+        return 0;
+    }
+    st.index
+        .locate(id)
+        .filter(|loc| st.chain.active_id(loc.height) == Some(loc.block))
+        .map(|loc| st.chain.height().saturating_sub(loc.height) + 1)
+        .unwrap_or(0)
+}
+
+fn payout_status(st: &State, pool: &Pool, p: &Payout) -> &'static str {
+    let confirmations = payout_confirmations(st, &p.txid);
+    if confirmations >= pool.cfg.payout_confirmations {
+        "confirmed"
+    } else if confirmations > 0 {
+        "confirming"
+    } else if let Some(Tx::Transfer { inputs, .. }) = &p.tx {
+        if inputs.iter().all(|i| st.chain.coin(&i.prev).is_some()) {
+            "pending"
+        } else {
+            "held"
+        }
+    } else {
+        "held"
+    }
+}
+
+/// Reconcile ALL payouts, including previously confirmed ones. Never automatically refund a signed
+/// payout: a conflicting spend (or its funding block) may itself be reorganized out later.
 fn track_payouts(st: &mut State, pool: &mut Pool) -> bool {
+    if pool.ledger_fault.is_some() {
+        return false;
+    }
+    if st.index.tip() != Some(st.chain.tip()) {
+        pool.pause_ledger(std::io::Error::other("transaction index is not at the active chain tip"));
+        return false;
+    }
     let mut changed = false;
     for k in 0..pool.payouts.len() {
         let p = &pool.payouts[k];
-        if p.status != "pending" || st.mempool.contains(&p.txid) {
-            continue;
-        }
-        if st.index.locate(&p.txid).is_some() {
-            pool.payouts[k].status = "confirmed";
-            pool.payouts[k].tx = None;
+        if p.tx.is_none() {
+            // Old releases discarded confirmed bytes. Recover only the exact active-chain transaction.
+            let tx = st
+                .index
+                .locate(&p.txid)
+                .filter(|loc| st.chain.active_id(loc.height) == Some(loc.block))
+                .and_then(|loc| st.chain.block(&loc.block).and_then(|b| b.txs.get(loc.pos as usize).cloned()))
+                .filter(|tx| tx.txid() == p.txid);
+            let Some(tx) = tx else {
+                pool.pause_ledger(std::io::Error::other(
+                    "legacy payout absent from active chain; reconcile before paying",
+                ));
+                return changed;
+            };
+            pool.payouts[k].tx = Some(tx);
             changed = true;
-            continue;
         }
-        let Some(tx) = p.tx.clone() else { continue };
-        let Tx::Transfer { inputs, .. } = &tx else { continue };
-        if inputs.iter().all(|i| st.chain.coin(&i.prev).is_some()) {
+        let status = payout_status(st, pool, &pool.payouts[k]);
+        if pool.payouts[k].status != status {
+            pool.payouts[k].status = status;
+            changed = true;
+        }
+        if status == "pending" && !st.mempool.contains(&pool.payouts[k].txid) {
+            let tx = pool.payouts[k].tx.clone().expect("recovered payout");
             if let Err(e) = st.process_tx(tx, None) {
-                eprintln!("pool: payout {} could not be sent again: {e}", hex(&pool.payouts[k].txid));
-            }
-            continue;
-        }
-        let p = &mut pool.payouts[k];
-        for (m, a) in &p.paid {
-            *pool.balances.entry(*m).or_default() += a;
-            if let Some(s) = pool.miners.get_mut(m) {
-                s.paid = s.paid.saturating_sub(*a);
+                eprintln!("pool: payout {} awaiting same-transaction retry: {e}", hex(&pool.payouts[k].txid));
             }
         }
-        eprintln!("pool: payout {} can no longer confirm; balances restored", hex(&p.txid));
-        p.status = "returned";
-        p.tx = None;
-        changed = true;
     }
     changed
 }
@@ -692,11 +734,15 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
     if pool.ledger_fault.is_some() {
         return false;
     }
-    // Pending signed transactions reserve their inputs even when absent from the mempool.
+    // Reconcile before ANY new payment, including after a restart or a tip change between rounds.
+    let changed = track_payouts(st, pool);
+    if pool.ledger_fault.is_some() || (changed && !pool.save()) {
+        return false;
+    }
+    // Every signed payout keeps its inputs reserved across reorganizations and mempool loss.
     let reserved: HashSet<_> = pool
         .payouts
         .iter()
-        .filter(|p| p.status == "pending")
         .filter_map(|p| p.tx.as_ref())
         .flat_map(|tx| match tx {
             Tx::Transfer { inputs, .. } => inputs.iter().map(|i| i.prev).collect::<Vec<_>>(),
@@ -954,6 +1000,7 @@ pub fn stats(st: &State) -> Option<Value> {
         "min_payout": format_amount(pool.cfg.min_payout),
         "min_payout_atoms": pool.cfg.min_payout,
         "payout_every_s": pool.cfg.payout_every,
+        "payout_confirmations_required": pool.cfg.payout_confirmations,
         "blocks_total": good.len(),
         "blocks_24h": good.iter().filter(|f| t.saturating_sub(f.time) <= 86_400).count(),
         "last_block_time": good.last().map(|f| f.time),
@@ -983,7 +1030,8 @@ pub fn stats(st: &State) -> Option<Value> {
             "finder": address(net, &f.finder), "reward": f.reward, "status": f.status, "effort": f.effort,
             "confirmations": (tip + 1).saturating_sub(f.height)})).collect::<Vec<_>>(),
         "payouts": pool.payouts.iter().rev().take(50).map(|p| json!({"txid": hex(&p.txid), "time": p.time,
-            "total": p.total, "outputs": p.outputs, "status": p.status})).collect::<Vec<_>>(),
+            "total": p.total, "outputs": p.outputs, "status": payout_status(st, pool, p),
+            "confirmations": payout_confirmations(st, &p.txid)})).collect::<Vec<_>>(),
     }))
 }
 
@@ -1018,7 +1066,10 @@ pub fn miner_stats(st: &State, owner: &Hash) -> Option<Value> {
         .rev()
         .filter_map(|p| {
             let amount: u64 = p.paid.iter().filter(|(m, _)| m == owner).map(|(_, a)| a).sum();
-            (amount > 0).then(|| json!({"txid": hex(&p.txid), "time": p.time, "amount": amount, "status": p.status}))
+            (amount > 0).then(|| {
+                json!({"txid": hex(&p.txid), "time": p.time, "amount": amount, "status": payout_status(st, pool, p),
+                "confirmations": payout_confirmations(st, &p.txid)})
+            })
         })
         .take(100)
         .collect();
@@ -1033,6 +1084,7 @@ pub fn miner_stats(st: &State, owner: &Hash) -> Option<Value> {
         "paid": pool.miners.get(owner).map(|s| s.paid).unwrap_or(0),
         "min_payout_atoms": pool.cfg.min_payout,
         "payout_every_s": pool.cfg.payout_every,
+        "payout_confirmations_required": pool.cfg.payout_confirmations,
         "blocks_found": pool.found.iter().filter(|f| f.finder == *owner && f.status != "orphaned").count(),
         "workers": workers,
         "history": pool.miner_history.get(owner).map(|h| h.iter().map(|(t, r)| json!([t, r])).collect::<Vec<_>>()).unwrap_or_default(),
@@ -1078,3 +1130,7 @@ pub fn serve(shared: Shared, addr: SocketAddr) -> std::io::Result<SocketAddr> {
 #[cfg(test)]
 #[path = "pool_durability_tests.rs"]
 mod durability_tests;
+
+#[cfg(test)]
+#[path = "pool_reorg_tests.rs"]
+mod reorg_tests;

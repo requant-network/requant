@@ -6,9 +6,9 @@ use requant_consensus::params::Network;
 use std::path::Path;
 use std::process::Command;
 
-const ALICE: Hash = [1; 32];
-const BOB: Hash = [2; 32];
-const TOTAL: u64 = 30_000;
+pub(super) const ALICE: Hash = [1; 32];
+pub(super) const BOB: Hash = [2; 32];
+pub(super) const TOTAL: u64 = 30_000;
 
 pub(super) fn checkpoint(name: &str, pool: &Pool) {
     if let Some(root) = std::env::var_os("REQUANT_POOL_TEST_DIR") {
@@ -23,7 +23,7 @@ pub(super) fn checkpoint(name: &str, pool: &Pool) {
     }
 }
 
-fn cfg() -> PoolConfig {
+pub(super) fn cfg() -> PoolConfig {
     PoolConfig {
         listen: "127.0.0.1:0".parse().unwrap(),
         key: [0x50; 32],
@@ -31,9 +31,10 @@ fn cfg() -> PoolConfig {
         share_bits: 1,
         min_payout: 1,
         payout_every: 1000,
+        payout_confirmations: 1,
     }
 }
-fn node(root: &Path) -> Handle {
+pub(super) fn node(root: &Path) -> Handle {
     start(Config {
         net: Network::regtest(),
         datadir: root.to_path_buf(),
@@ -59,22 +60,22 @@ fn node(root: &Path) -> Handle {
     })
     .unwrap()
 }
-fn mine_one(st: &mut State, owner: Hash) {
+pub(super) fn mine_one(st: &mut State, owner: Hash) {
     let (mut b, seed) = st.new_work(&owner);
     let epoch = st.chain.epoch(&seed);
     b.claim = mine(&st.chain.net, &epoch, &b.header, 0, 100_000).unwrap();
     st.process_block(b, None).unwrap();
 }
-fn stop(h: Handle) {
+pub(super) fn stop(h: Handle) {
     h.shutdown();
     std::thread::sleep(Duration::from_millis(600));
 }
-fn temp(tag: &str) -> PathBuf {
+pub(super) fn temp(tag: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("requant-p1-{tag}-{}", std::process::id()));
     std::fs::create_dir(&root).unwrap();
     root
 }
-fn seed(root: &Path) -> (Handle, Pool) {
+pub(super) fn seed(root: &Path) -> (Handle, Pool) {
     let h = node(root);
     let mut pool = Pool::new(cfg(), root.join("regtest/pool.json"), Network::regtest().chain_id);
     assert!(pool.ledger_fault.is_none());
@@ -104,9 +105,19 @@ fn crash_child() {
     std::env::set_var(if error { "REQUANT_POOL_IO_ERROR_AT" } else { "REQUANT_POOL_CRASH_AT" }, &point);
     let mut st = h.shared.lock().unwrap();
     let sent = payout(&mut st, &mut pool);
+    if point == "reorg-before-reconcile" {
+        assert!(sent);
+        let fork = st.chain.tip();
+        mine_one(&mut st, pool.owner);
+        track_payouts(&mut st, &mut pool);
+        assert!(pool.save());
+        super::reorg_tests::overtake(&mut st, fork, vec![]);
+        checkpoint(&point, &pool);
+        panic!("reorganization crash point not reached");
+    }
     if point.starts_with("reconcile-") {
         assert!(sent);
-        if point == "reconcile-returned" {
+        if point == "reconcile-held" {
             let Tx::Transfer { inputs, outputs } = pool.payouts[0].tx.clone().unwrap() else { unreachable!() };
             let amount = outputs.iter().map(|o| o.value).sum::<u64>() - 1_000;
             let mut conflict = Tx::Transfer { inputs, outputs: vec![Output { value: amount, pkh: pool.owner }] };
@@ -296,7 +307,7 @@ fn malformed_ledgers_pause_and_are_preserved() {
     let upgraded = Pool::new(cfg(), path.clone(), Network::regtest().chain_id);
     assert!(upgraded.ledger_fault.is_none());
     assert_eq!(upgraded.balances[&ALICE], 12_345);
-    assert_eq!(serde_json::from_slice::<Value>(&std::fs::read(path).unwrap()).unwrap()["format_version"], 1);
+    assert_eq!(serde_json::from_slice::<Value>(&std::fs::read(path).unwrap()).unwrap()["format_version"], 2);
     std::fs::remove_dir_all(root).unwrap();
 }
 
@@ -373,9 +384,9 @@ fn corrupted_signed_outboxes_are_not_replayed() {
 }
 
 #[test]
-fn reconciliation_crash_does_not_repeat_debit_or_refund() {
-    for returned in [false, true] {
-        let point = if returned { "reconcile-returned" } else { "reconcile-confirmed" };
+fn reconciliation_crash_keeps_debit_for_confirmed_or_held() {
+    for held in [false, true] {
+        let point = if held { "reconcile-held" } else { "reconcile-confirmed" };
         let root = temp(point);
         let child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "pool::durability_tests::crash_child", "--nocapture"])
@@ -393,9 +404,9 @@ fn reconciliation_crash_does_not_repeat_debit_or_refund() {
                 let mut st = h.shared.lock().unwrap();
                 track_payouts(&mut st, &mut pool);
                 assert_eq!(pool.payouts.len(), 1);
-                assert_eq!(pool.payouts[0].status, if returned { "returned" } else { "confirmed" });
-                assert_eq!(pool.miners.values().map(|s| s.paid).sum::<u64>(), if returned { 0 } else { TOTAL });
-                assert_eq!(pool.balances.values().sum::<u64>(), if returned { TOTAL } else { 0 });
+                assert_eq!(pool.payouts[0].status, if held { "held" } else { "confirmed" });
+                assert_eq!(pool.miners.values().map(|s| s.paid).sum::<u64>(), TOTAL);
+                assert_eq!(pool.balances.values().sum::<u64>(), 0);
                 assert!(st.mempool.is_empty());
                 assert!(!track_payouts(&mut st, &mut pool));
                 assert!(pool.save());
