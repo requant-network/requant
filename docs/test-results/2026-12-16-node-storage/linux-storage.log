@@ -1,0 +1,142 @@
+rustc 1.87.0 (17067e9ac 2025-05-09)
+Linux aarch64
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded sponge-cursor v0.1.0
+  Downloaded signature v2.2.0
+  Downloaded generic-array v0.14.7
+  Downloaded version_check v0.9.5
+  Downloaded crypto-common v0.2.2
+  Downloaded subtle v2.6.1
+  Downloaded signature v3.0.0
+  Downloaded crypto-common v0.1.7
+  Downloaded autocfg v1.5.1
+  Downloaded block-buffer v0.12.1
+  Downloaded itoa v1.0.18
+  Downloaded spki v0.8.1
+  Downloaded cmov v0.5.4
+  Downloaded base64ct v1.8.3
+  Downloaded spki v0.7.3
+  Downloaded rustc_version v0.4.1
+  Downloaded rand_core v0.10.1
+  Downloaded find-msvc-tools v0.1.14
+  Downloaded rand_core v0.6.4
+  Downloaded shlex v2.0.1
+  Downloaded sha2 v0.10.9
+  Downloaded ed25519 v2.2.3
+  Downloaded pkcs8 v0.10.2
+  Downloaded semver v1.0.28
+  Downloaded pkcs8 v0.11.0
+  Downloaded getrandom v0.2.15
+  Downloaded ctutils v0.4.8
+  Downloaded module-lattice v0.2.4
+  Downloaded keccak v0.2.2
+  Downloaded digest v0.11.3
+  Downloaded cfg-if v1.0.5
+  Downloaded digest v0.10.7
+  Downloaded cpufeatures v0.3.1
+  Downloaded zeroize v1.9.1
+  Downloaded serde_core v1.0.229
+  Downloaded ed25519-dalek v2.2.0
+  Downloaded ml-dsa v0.1.2
+  Downloaded getrandom v0.4.3
+  Downloaded const-oid v0.10.3
+  Downloaded const-oid v0.9.6
+  Downloaded ryu v1.0.23
+  Downloaded num-traits v0.2.19
+  Downloaded hybrid-array v0.4.15
+  Downloaded cpufeatures v0.2.17
+  Downloaded block-buffer v0.10.4
+  Downloaded typenum v1.20.1
+  Downloaded serde v1.0.229
+  Downloaded der v0.8.3
+  Downloaded memchr v2.8.3
+  Downloaded cc v1.7.0
+  Downloaded serde_json v1.0.140
+  Downloaded der v0.7.10
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded shake v0.1.0
+  Downloaded libc v0.2.190
+   Compiling libc v0.2.190
+   Compiling typenum v1.20.1
+   Compiling zeroize v1.9.1
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.8
+   Compiling getrandom v0.4.3
+   Compiling hybrid-array v0.4.15
+   Compiling rand_core v0.10.1
+   Compiling autocfg v1.5.1
+   Compiling semver v1.0.28
+   Compiling crypto-common v0.2.2
+   Compiling rustc_version v0.4.1
+   Compiling num-traits v0.2.19
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling const-oid v0.10.3
+   Compiling digest v0.11.3
+   Compiling digest v0.10.7
+   Compiling curve25519-dalek v4.1.3
+   Compiling cpufeatures v0.3.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling serde_core v1.0.229
+   Compiling cc v1.7.0
+   Compiling der v0.8.3
+   Compiling spki v0.8.1
+   Compiling keccak v0.2.2
+   Compiling cpufeatures v0.2.17
+   Compiling sponge-cursor v0.1.0
+   Compiling signature v2.2.0
+   Compiling subtle v2.6.1
+   Compiling serde v1.0.229
+   Compiling module-lattice v0.2.4
+   Compiling ed25519 v2.2.3
+   Compiling shake v0.1.0
+   Compiling sha2 v0.10.9
+   Compiling pkcs8 v0.11.0
+   Compiling requant-consensus v0.1.0 (/tmp/node/crates/consensus)
+   Compiling signature v3.0.0
+   Compiling serde_json v1.0.140
+   Compiling ml-dsa v0.1.2
+   Compiling ed25519-dalek v2.2.0
+   Compiling ryu v1.0.23
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling tnet v1.0.0 (/tmp/node/crates/tnet)
+   Compiling getrandom v0.2.15
+   Compiling requant-node v0.18.4 (/tmp/node/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.11s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-439cad24eddc3cd4)
+
+running 6 tests
+snapshot: height 1, 0 more records to replay
+snapshot: height 1, 0 more records to replay
+replayed 1 blocks, height 1
+replayed 1 blocks, height 1
+test node::storage_failure_tests::enospc_stops_and_recovers ... ok
+test node::storage_failure_tests::full_filesystem_stops_and_recovers ... ignored, requires REQUANT_STORAGE_TMPFS_ROOT on an isolated bounded tmpfs
+test node::storage_failure_tests::storage_failure_child ... ok
+test node::storage_failure_tests::enospc_with_torn_tail_stops_and_recovers ... ok
+snapshot: height 1, 0 more records to replay
+snapshot: height 1, 0 more records to replay
+replayed 1 blocks, height 1
+replayed 1 blocks, height 1
+test node::storage_failure_tests::sync_failure_stops_and_recovers ... ok
+test node::storage_failure_tests::write_failure_stops_and_recovers ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 14 filtered out; finished in 5.26s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-439cad24eddc3cd4)
+
+running 1 test
+snapshot: height 1, 0 more records to replay
+replayed 1 blocks, height 1
+test node::storage_failure_tests::full_filesystem_stops_and_recovers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 2.56s
+
+N1_LINUX_ACCEPTANCE_PASS

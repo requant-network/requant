@@ -506,14 +506,23 @@ impl State {
             };
             match result {
                 Ok(acc) => {
+                    // Acceptance has already changed the in-memory chain. A failed write or sync
+                    // must stop the whole node before an index update, relay, reply or new snapshot
+                    // can expose that state. Graceful shutdown would persist the unsaved chain.
+                    let at = self.store.append(&bytes).unwrap_or_else(|e| {
+                        use std::io::Write;
+                        let _ = writeln!(
+                            io::stderr(),
+                            "fatal: cannot persist block at height {}: {e}; stopping without saving state",
+                            b.header.height
+                        );
+                        std::process::exit(1);
+                    });
+                    self.bodies.insert(id, at, bytes.len());
                     if first.is_none() {
                         first = Some(acc);
                     }
                     self.headers.add_valid(&b.header, &b.claim);
-                    match self.store.append(&bytes) {
-                        Ok(at) => self.bodies.insert(id, at, bytes.len()),
-                        Err(e) => eprintln!("store: {e}"),
-                    }
                     if let Accepted::Reorg { disconnected } = acc {
                         if disconnected >= 2 {
                             self.events.push(
@@ -1724,3 +1733,7 @@ mod tests {
         assert_ne!(net_of(&ip("2001:db8::1")), net_of(&ip("2001:db9::1")));
     }
 }
+
+#[cfg(test)]
+#[path = "storage_failure_tests.rs"]
+mod storage_failure_tests;
