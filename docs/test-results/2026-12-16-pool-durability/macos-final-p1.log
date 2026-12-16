@@ -1,0 +1,77 @@
+   Compiling requant-consensus v0.1.0 (<checkout>/crates/consensus)
+   Compiling requant-node v0.18.4 (<checkout>/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.42s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-82ef86131d2ca4ae)
+
+running 8 tests
+test pool::durability_tests::crash_child ... ok
+test pool::durability_tests::a_second_writer_cannot_reset_accounting ... ok
+test pool::durability_tests::malformed_ledgers_pause_and_are_preserved ... ok
+test pool::durability_tests::pending_inputs_stay_reserved_without_mempool ... ok
+test pool::durability_tests::corrupted_signed_outboxes_are_not_replayed ... ok
+test pool::durability_tests::reconciliation_crash_does_not_repeat_debit_or_refund ... ok
+test pool::durability_tests::write_failures_pause_before_relay_and_recover ... ok
+test pool::durability_tests::crash_boundaries_keep_one_payment ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 15.00s
+
+     Running unittests src/main.rs (target/debug/deps/requantd-68f92cac4f6d878f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (target/debug/deps/api-f41c3f31faa9713f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/epoch_files.rs (target/debug/deps/epoch_files-104ac9590fbba78f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/faucet.rs (target/debug/deps/faucet-92a38dee281d898f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/fuzz_msg.rs (target/debug/deps/fuzz_msg-b6a4381ab80179ed)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/mempool.rs (target/debug/deps/mempool-0b951489cb497a32)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running tests/pool.rs (target/debug/deps/pool-240e92a266fd8738)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/rpc.rs (target/debug/deps/rpc-9f23b0c34ab277dc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/snapshot.rs (target/debug/deps/snapshot-21098a05cba82e37)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/two_nodes.rs (target/debug/deps/two_nodes-4fdbef679c603e79)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
