@@ -19,6 +19,13 @@ The fixture uses real regtest proof-of-work blocks, signatures, transaction acce
 
 ## Execution
 
-Commands, final source SHA and results will be recorded after the final run. Earlier P1 logs remain historical evidence, not proof of P2 behavior. Windows execution, physical power loss, independent financial audit and public mainnet acceptance are outside this run.
+Final source: `4d4d5886c6233e89cadcb7e114f124eedf70f809`. Later commits add only documentation and retained logs.
+
+- macOS full node suite: **60 passed**, exit 0. [Log](macos-node-suite.log).
+- Linux aarch64, Rust 1.87.0: pool unit suite **15 passed** (including P1 regression and 7 P2 cases), existing end-to-end pool integration **1 passed**, exit 0. [Log](linux-pool-suite.log).
+- Linux used a clean Git archive, a disposable container, 2 CPUs and 1,536 MiB RAM. Container removed after completion. Image digest, commands and checksums: [manifest.json](manifest.json).
+- `git diff --check`: passed. Local checkout paths in logs are replaced with `<checkout>`.
+
+This is self-review and automated qualification. Earlier P1 logs remain historical evidence, not proof of P2 behavior. Windows execution, physical power loss, independent financial audit and public mainnet acceptance are outside this run. The public node remains on its previous binary; no live consensus setting or payout depth was changed.
 
 See [recovery and migration](../../POOL_ACCOUNTING_RECOVERY.md).

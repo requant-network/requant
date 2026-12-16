@@ -1,0 +1,20 @@
+{
+  "source_commit": "4d4d5886c6233e89cadcb7e114f124eedf70f809",
+  "macos_full_node_passed": 60,
+  "linux_pool_unit_passed": 15,
+  "linux_pool_integration_passed": 1,
+  "linux_exit_code": 0,
+  "linux_arch": "aarch64-unknown-linux-gnu",
+  "linux_image": "rust@sha256:251cec8da4689d180f124ef00024c2f83f79d9bf984e43c180a598119e326b84",
+  "linux_cpu_limit": 2,
+  "linux_memory_mib": 1536,
+  "commands": [
+    "cargo test --locked -p requant-node",
+    "cargo test --locked -p requant-node --lib pool::",
+    "cargo test --locked -p requant-node --test pool"
+  ],
+  "logs": {
+    "macos-node-suite.log": "3c9f1b5e4b99f0166ad4665de15f743dc8db5a077a8d07a9b0265a2728b3d598",
+    "linux-pool-suite.log": "b4a3867ef348287274253acbc4b086e27432ba7a87628fcc9667f6e35cb5065c"
+  }
+}
