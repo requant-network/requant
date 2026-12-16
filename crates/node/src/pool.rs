@@ -19,6 +19,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+#[path = "pool_ledger.rs"]
+mod ledger;
+
 const DEFAULT_WORKER: &str = "default";
 
 /// A device name from the 7th `submitwork` parameter: letters, digits, `.`, `_`, `-`, at most 32.
@@ -126,6 +129,10 @@ pub struct Pool {
     key: SigningKey,
     pub owner: Hash,
     path: PathBuf,
+    chain_id: Hash,
+    /// A failed or ambiguous ledger write requires operator recovery before more pool work.
+    ledger_fault: Option<String>,
+    _ledger_lock: Option<std::fs::File>,
     jobs: Vec<Job>,
     seen: HashSet<(Hash, u64, u32, u32)>,
     /// The chain tip as last seen, the one before it, and when it changed (for the stale-share grace).
@@ -163,7 +170,7 @@ fn h32(v: &Value) -> Option<Hash> {
 }
 
 impl Pool {
-    pub fn new(cfg: PoolConfig, path: PathBuf) -> Pool {
+    pub fn new(cfg: PoolConfig, path: PathBuf, chain_id: Hash) -> Pool {
         let key = SigningKey::from_bytes(&cfg.key);
         let owner = pkh(&key.verifying_key().to_bytes());
         let mut p = Pool {
@@ -171,6 +178,9 @@ impl Pool {
             key,
             owner,
             path,
+            chain_id,
+            ledger_fault: None,
+            _ledger_lock: None,
             jobs: Vec::new(),
             seen: HashSet::new(),
             tip: [0; 32],
@@ -190,7 +200,19 @@ impl Pool {
             history: VecDeque::new(),
             miner_history: HashMap::new(),
         };
-        p.load();
+        match ledger::lock(&p.path) {
+            Ok(lock) => p._ledger_lock = Some(lock),
+            Err(e) => {
+                p.pause_ledger(e);
+                return p;
+            }
+        }
+        if let Err(e) = p.load() {
+            p.pause_ledger(e);
+        } else {
+            // Commit a fresh ledger or migrate a validated legacy ledger before serving miners.
+            p.save();
+        }
         p
     }
 
@@ -216,7 +238,7 @@ impl Pool {
         U256::low_mask(256 - self.cfg.share_bits.min(255)).max(*network)
     }
 
-    fn save(&self) {
+    fn state_json(&self) -> Value {
         let map = |m: &HashMap<Hash, u64>| -> Value {
             m.iter().map(|(k, v)| (hex(k), json!(v))).collect::<serde_json::Map<_, _>>().into()
         };
@@ -236,15 +258,37 @@ impl Pool {
                 p.tx.as_ref().filter(|_| p.status == "pending").map(|t| hex(&t.encode()))])).collect::<Vec<_>>(),
             "last_payout": self.last_payout,
         });
-        let tmp = self.path.with_extension("tmp");
-        if std::fs::write(&tmp, v.to_string()).is_ok() {
-            let _ = std::fs::rename(&tmp, &self.path);
+        v
+    }
+
+    fn pause_ledger(&mut self, e: std::io::Error) {
+        eprintln!("pool: accounting paused; preserve the ledger and reconcile before restart: {e}");
+        self.ledger_fault = Some(e.to_string());
+    }
+
+    fn ensure_ledger(&self) -> Result<(), String> {
+        if self.ledger_fault.is_some() {
+            Err("pool accounting paused; operator recovery required".into())
+        } else {
+            Ok(())
         }
     }
 
-    fn load(&mut self) {
-        let Ok(text) = std::fs::read_to_string(&self.path) else { return };
-        let Ok(v) = serde_json::from_str::<Value>(&text) else { return };
+    fn save(&mut self) -> bool {
+        if self.ledger_fault.is_some() {
+            return false;
+        }
+        match ledger::save(&self.path, self.owner, self.chain_id, self.state_json()) {
+            Ok(()) => true,
+            Err(e) => {
+                self.pause_ledger(e);
+                false
+            }
+        }
+    }
+
+    fn load(&mut self) -> std::io::Result<()> {
+        let Some(v) = ledger::load(&self.path, self.owner, self.chain_id)? else { return Ok(()) };
         if let Some(m) = v["balances"].as_object() {
             for (k, a) in m {
                 if let (Ok(Ok(k)), Some(a)) = (unhex(k).map(<[u8; 32]>::try_from), a.as_u64()) {
@@ -330,6 +374,7 @@ impl Pool {
                 }
             }
         }
+        Ok(())
     }
 
     /// Split a block reward over the last shares (PPLNS): the window is twice the expected shares per block.
@@ -398,6 +443,7 @@ static LONG_POLLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsi
 /// is not needed here), wait for the next block first (see `rpc::long_poll`).
 fn getwork(shared: &Shared, p: &[Value]) -> Result<Value, String> {
     use std::sync::atomic::Ordering::SeqCst;
+    shared.lock().unwrap().pool.as_ref().ok_or("pool disabled")?.ensure_ledger()?;
     if let Some(lp) = p.get(1).and_then(Value::as_str) {
         if LONG_POLLS.fetch_add(1, SeqCst) < MAX_LONG_POLLS {
             crate::rpc::long_poll(shared, lp);
@@ -405,6 +451,7 @@ fn getwork(shared: &Shared, p: &[Value]) -> Result<Value, String> {
         LONG_POLLS.fetch_sub(1, SeqCst);
     }
     let mut st = shared.lock().unwrap();
+    st.pool.as_ref().ok_or("pool disabled")?.ensure_ledger()?;
     with_pool(&mut st, |st, pool| {
         let k = current_job(st, pool);
         let j = &pool.jobs[k];
@@ -445,6 +492,7 @@ fn submitwork(shared: &Shared, p: &[Value]) -> Result<Value, String> {
     // 1. cheap checks under the lock
     let (epoch, threads, block, share_target, net, late) = {
         let mut st = shared.lock().unwrap();
+        st.pool.as_ref().ok_or("pool disabled")?.ensure_ledger()?;
         let tip = st.chain.tip();
         let r = with_pool(&mut st, |st, pool| -> Result<_, &'static str> {
             if ip.is_some_and(|ip| pool.refused(&ip)) {
@@ -485,6 +533,7 @@ fn submitwork(shared: &Shared, p: &[Value]) -> Result<Value, String> {
     let valid = epoch.check(&digest, nonce, i, c, &piece, &share_target.to_be_bytes(), threads).is_ok();
     // 3. record
     let mut st = shared.lock().unwrap();
+    st.pool.as_ref().ok_or("pool disabled")?.ensure_ledger()?;
     if !valid {
         reject(&mut st);
         if let Some(ip) = ip {
@@ -535,6 +584,7 @@ fn submitwork(shared: &Shared, p: &[Value]) -> Result<Value, String> {
             });
         }
     }
+    st.pool.as_ref().ok_or("pool disabled")?.ensure_ledger()?;
     Ok(json!({"accepted": true, "block": height.is_some(), "height": height}))
 }
 
@@ -548,6 +598,9 @@ fn u256_f64(x: &U256) -> f64 {
 
 /// Credit matured blocks (dropping orphaned ones) and pay balances above the minimum.
 fn maintain(st: &mut State, pool: &mut Pool) {
+    if pool.ledger_fault.is_some() {
+        return;
+    }
     let next = st.chain.height() + 1;
     let maturity = st.chain.net.maturity;
     let mut changed = false;
@@ -583,11 +636,13 @@ fn maintain(st: &mut State, pool: &mut Pool) {
     changed |= track_payouts(st, pool);
     changed |= sample(st, pool, t);
 
-    if now().saturating_sub(pool.last_payout) >= pool.cfg.payout_every {
+    let committed = if now().saturating_sub(pool.last_payout) >= pool.cfg.payout_every {
         pool.last_payout = now();
-        changed |= payout(st, pool);
-    }
-    if changed {
+        payout(st, pool)
+    } else {
+        false
+    };
+    if changed && !committed {
         pool.save();
     }
 }
@@ -634,6 +689,20 @@ fn track_payouts(st: &mut State, pool: &mut Pool) -> bool {
 /// One payout transaction to every miner whose balance reached the minimum (as many as the pool's
 /// spendable coins cover). Returns whether anything was paid.
 fn payout(st: &mut State, pool: &mut Pool) -> bool {
+    if pool.ledger_fault.is_some() {
+        return false;
+    }
+    // Pending signed transactions reserve their inputs even when absent from the mempool.
+    let reserved: HashSet<_> = pool
+        .payouts
+        .iter()
+        .filter(|p| p.status == "pending")
+        .filter_map(|p| p.tx.as_ref())
+        .flat_map(|tx| match tx {
+            Tx::Transfer { inputs, .. } => inputs.iter().map(|i| i.prev).collect::<Vec<_>>(),
+            _ => vec![],
+        })
+        .collect();
     let mut due: Vec<(Hash, u64)> =
         pool.balances.iter().filter(|(_, a)| **a >= pool.cfg.min_payout).map(|(m, a)| (*m, *a)).collect();
     if due.is_empty() {
@@ -647,14 +716,20 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
         .chain
         .coins_of(&pool.owner)
         .into_iter()
-        .filter(|(op, c)| (!c.coinbase || next - c.height >= maturity) && !st.mempool.is_spent(op))
+        .filter(|(op, c)| {
+            (!c.coinbase || next - c.height >= maturity) && !st.mempool.is_spent(op) && !reserved.contains(op)
+        })
         .collect();
     let available: u64 = coins.iter().map(|(_, c)| c.output.value).sum();
     let mut outputs = Vec::new();
     let mut total = 0u64;
     let fee_of = |inputs: usize, outs: usize| 1_000 + 200 * (inputs + outs) as u64;
     for (m, a) in &due {
-        if total + a + fee_of(coins.len(), outputs.len() + 2) > available {
+        if total
+            .checked_add(*a)
+            .and_then(|n| n.checked_add(fee_of(coins.len(), outputs.len() + 2)))
+            .is_none_or(|needed| needed > available)
+        {
             break;
         }
         total += a;
@@ -685,31 +760,41 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
     let keys: Vec<&SigningKey> = inputs.iter().map(|_| &pool.key).collect();
     let mut tx = Tx::Transfer { inputs, outputs };
     tx.sign(&st.chain.net.chain_id, &keys);
-    match st.process_tx(tx.clone(), None) {
-        Ok(txid) => {
-            for o in &paid {
-                if let Some(b) = pool.balances.get_mut(&o.pkh) {
-                    *b -= o.value;
-                }
-                pool.miners.entry(o.pkh).or_default().paid += o.value;
-            }
-            pool.balances.retain(|_, a| *a > 0);
-            pool.payouts.push(Payout {
-                txid,
-                time: now(),
-                total,
-                outputs: paid.len(),
-                paid: paid.iter().map(|o| (o.pkh, o.value)).collect(),
-                status: "pending",
-                tx: Some(tx),
-            });
-            true
-        }
-        Err(e) => {
-            eprintln!("pool: payout transaction refused: {e}");
-            false
-        }
+    let txid = tx.txid();
+    for o in &paid {
+        *pool.balances.get_mut(&o.pkh).expect("selected balance") -= o.value;
+        let stats = pool.miners.entry(o.pkh).or_default();
+        let Some(amount) = stats.paid.checked_add(o.value) else {
+            pool.pause_ledger(std::io::Error::other("paid amount overflow"));
+            return false;
+        };
+        stats.paid = amount;
     }
+    pool.balances.retain(|_, a| *a > 0);
+    pool.payouts.push(Payout {
+        txid,
+        time: now(),
+        total,
+        outputs: paid.len(),
+        paid: paid.iter().map(|o| (o.pkh, o.value)).collect(),
+        status: "pending",
+        tx: Some(tx.clone()),
+    });
+    #[cfg(test)]
+    durability_tests::checkpoint("prepared", pool);
+    // The signed bytes and debit are one durable state transition, before any relay or success.
+    if !pool.save() {
+        return false;
+    }
+    #[cfg(test)]
+    durability_tests::checkpoint("durable", pool);
+    if let Err(e) = st.process_tx(tx, None) {
+        // Keep the reservation. Retry this exact transaction, never construct a second payment.
+        eprintln!("pool: durable payout {} awaiting retry: {e}", hex(&txid));
+    }
+    #[cfg(test)]
+    durability_tests::checkpoint("broadcast", pool);
+    true
 }
 
 /// Rates over the last `RATE_WINDOW` seconds in tickets/s, per address and per device. A device that started
@@ -821,6 +906,12 @@ fn immature_by_miner(pool: &Pool) -> HashMap<Hash, u64> {
 /// Statistics for the `poolstats` method and the explorer.
 pub fn stats(st: &State) -> Option<Value> {
     let pool = st.pool.as_ref()?;
+    if pool.ledger_fault.is_some() {
+        return Some(json!({"accounting_state": "paused", "accounting_known": false,
+            "error": "pool accounting paused; operator recovery required",
+            "balance": null, "immature": null, "paid": null, "paid_total": null,
+            "payouts": null, "miners": null, "blocks": null}));
+    }
     let net = &st.chain.net;
     let t = now();
     let (per_addr, per_dev) = rates(pool, t);
@@ -856,6 +947,7 @@ pub fn stats(st: &State) -> Option<Value> {
     let efforts: Vec<f64> = good.iter().rev().take(100).filter_map(|f| f.effort).collect();
     let share_work = 2f64.powi(pool.cfg.share_bits as i32);
     Some(json!({
+        "accounting_state": "ready", "accounting_known": true,
         "address": address(net, &pool.owner),
         "fee_percent": pool.cfg.fee_bp as f64 / 100.0,
         "share_bits": pool.cfg.share_bits,
@@ -899,6 +991,12 @@ pub fn stats(st: &State) -> Option<Value> {
 /// devices, balance, maturing credits, payouts. `known` is false for an address the pool has not seen.
 pub fn miner_stats(st: &State, owner: &Hash) -> Option<Value> {
     let pool = st.pool.as_ref()?;
+    if pool.ledger_fault.is_some() {
+        return Some(json!({"accounting_state": "paused", "accounting_known": false,
+            "error": "pool accounting paused; operator recovery required",
+            "balance": null, "immature": null, "paid": null, "paid_total": null,
+            "payouts": null, "miners": null, "blocks": null}));
+    }
     let net = &st.chain.net;
     let t = now();
     let (per_addr, per_dev) = rates(pool, t);
@@ -925,6 +1023,7 @@ pub fn miner_stats(st: &State, owner: &Hash) -> Option<Value> {
         .take(100)
         .collect();
     Some(json!({
+        "accounting_state": "ready", "accounting_known": true,
         "address": address(net, owner),
         "known": pool.miners.contains_key(owner),
         "tickets_per_s": rate,
@@ -975,3 +1074,7 @@ pub fn serve(shared: Shared, addr: SocketAddr) -> std::io::Result<SocketAddr> {
     });
     Ok(at)
 }
+
+#[cfg(test)]
+#[path = "pool_durability_tests.rs"]
+mod durability_tests;
