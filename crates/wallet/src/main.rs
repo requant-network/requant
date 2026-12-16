@@ -60,7 +60,7 @@
 //! Either: balance, history [N], coins of an ADDRESS, KEYFILE or WALLET; tx TXID;
 //! send WALLET|KEYFILE ADDRESS AMOUNT|all [ADDRESS AMOUNT]...; consolidate WALLET|KEYFILE.
 //!
-//! Options: --network test|regtest|pqc-lab|snova-lab (default test, or the wallet's), --rpc HOST:PORT, --fee-rate
+//! Options: --network main|test|regtest|pqc-lab|snova-lab (default test, or the wallet's), --rpc HOST:PORT, --fee-rate
 //! ATOMS_PER_BYTE|fast|normal|slow (default normal: the node's `estimatefee` for 3 blocks), --api
 //! http://HOST:PORT (a node's public API instead of RPC: no node of one's own needed), --yes (send
 //! without asking), --out FILE, --tron-api URL (a TRON node's HTTP API for USDT swaps), --rpc-cookie FILE (the node's `.cookie`, when it runs with `--rpc-cookie`).
@@ -508,15 +508,10 @@ fn main() {
         }
     });
     let net_name = net_opt.or(wallet_net).unwrap_or_else(|| "test".into());
-    let net = Network::by_name(&net_name).unwrap_or_else(|| die("unknown network"));
+    let net = Network::named(&net_name).unwrap_or_else(|e| die(e));
     let pqc_lab = net.is_local_lab();
-    let default_rpc = match net.name {
-        "test" => "127.0.0.1:19334",
-        "pqc-lab" => "127.0.0.1:19555",
-        "snova-lab" => "127.0.0.1:19655",
-        _ => "127.0.0.1:19445",
-    };
-    let rpc_s = rpc_opt.unwrap_or_else(|| default_rpc.into());
+    let rpc_s = rpc_opt.unwrap_or_else(|| format!("127.0.0.1:{}", net.rpc_port()));
+    let checked_network = std::cell::OnceCell::new();
     let rpc = || -> Backend {
         if pqc_lab {
             let addr: std::net::SocketAddr =
@@ -524,19 +519,18 @@ fn main() {
             if api.is_some() || !addr.ip().is_loopback() {
                 die("lab network requires loopback RPC");
             }
-            let backend = Backend::Rpc(addr);
-            let info = backend.call("getinfo", json!([])).unwrap_or_else(|e| die(&format!("{} RPC: {e}", net.name)));
-            if info["network"] != net.name {
-                die(&format!("RPC is not a {} node", net.name));
-            }
-            return backend;
         }
-        match &api {
+        let backend = match &api {
             Some(url) => Backend::api(url).unwrap_or_else(|e| die(&format!("--api: {e}"))),
             None => Backend::Rpc(
                 rpc_s.to_socket_addrs().ok().and_then(|mut a| a.next()).unwrap_or_else(|| die("bad --rpc address")),
             ),
+        };
+        if checked_network.get().is_none() {
+            backend.check_network(&net).unwrap_or_else(|e| die(&format!("network: {e}")));
+            let _ = checked_network.set(());
         }
+        backend
     };
     // the fee rate: a number of atoms per byte, or fast / normal / slow from the node's estimate (the next
     // 1, 3 or 10 blocks' worth of its pool), falling back to the default with a node that has no estimate
@@ -1699,7 +1693,7 @@ fn main() {
             "       | swap claim SWAP SRC | swap refund SWAP BTC_ADDRESS\n",
             "       | swap buy-usdt MAKER AMOUNT SRC --out SWAP | swap lock SWAP | swap refund SWAP | swap withdraw SWAP TRON_ADDRESS\n",
             "pqc-lab / snova-lab: pqc-keygen KEY | pqc-address KEY | pqc-send KEY ADDRESS AMOUNT\n",
-            "options: --network test|regtest|pqc-lab|snova-lab (default test, or the wallet's) --rpc HOST:PORT\n",
+            "options: --network main|test|regtest|pqc-lab|snova-lab (default test, or the wallet's) --rpc HOST:PORT\n",
             "         --fee-rate ATOMS_PER_BYTE|fast|normal|slow (default normal: the node's estimate) --yes --out FILE"
         )),
     }

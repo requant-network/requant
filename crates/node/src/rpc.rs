@@ -417,6 +417,8 @@ fn call(shared: &Shared, method: &str, p: &[Value]) -> Result<Value, String> {
                 "version": VERSION,
                 "agent": agent(),
                 "network": st.chain.net.name,
+                "chain_id": hex(&st.chain.net.chain_id),
+                "genesis": hex(&requant_consensus::block::genesis(&st.chain.net).id(&st.chain.net)),
                 "ml_dsa_activation_height": st.chain.net.ml_dsa_height,
                 "ml_dsa_active": st.chain.net.ml_dsa_active_at(st.chain.height()),
                 "snova_activation_height": st.chain.net.snova_height,

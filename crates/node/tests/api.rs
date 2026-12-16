@@ -56,6 +56,11 @@ fn public_api() {
         std::thread::sleep(Duration::from_millis(50));
     }
     let (code, head, info) = http(explorer, "GET", "/api/info", "");
+    assert_eq!(info["chain_id"], requant_node::rpc::hex(&Network::regtest().chain_id));
+    assert_eq!(
+        info["genesis"],
+        requant_node::rpc::hex(&requant_consensus::block::genesis(&Network::regtest()).id(&Network::regtest()))
+    );
     assert_eq!(code, 200);
     assert!(head.contains("Access-Control-Allow-Origin: *"), "{head}");
     assert_eq!(info["network"], "regtest");

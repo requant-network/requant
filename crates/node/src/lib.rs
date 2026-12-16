@@ -11,6 +11,7 @@ pub mod load;
 pub mod mempool;
 pub mod msg;
 pub mod node;
+mod network_identity;
 pub mod pool;
 pub mod release;
 pub mod rpc;

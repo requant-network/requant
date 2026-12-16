@@ -1,0 +1,397 @@
+   Compiling requant-node v0.18.4 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/node)
+   Compiling requant-consensus v0.1.0 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/consensus)
+   Compiling requant-wallet v0.10.0 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/wallet)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.28s
+     Running unittests src/lib.rs (target/debug/deps/requant_consensus-ba30af9c471d08df)
+
+running 28 tests
+test codec::tests::varint_roundtrip_and_canonical ... ok
+test address::tests::amounts ... ok
+test pow::tests::a_stall_of_any_length_counts_one_half_life ... ok
+test address::tests::bip350_vectors ... ok
+test chain::utxo_tests::the_owner_index_follows_every_change ... ok
+test block::tests::merkle_shapes ... ok
+test block::tests::standalone_rejections ... ok
+test block::tests::genesis_roundtrip_and_standalone ... ok
+test pow::tests::never_easier_than_genesis_after_the_switch ... ok
+test params::tests::networks_are_consistent ... ok
+test pow::tests::relative_rule_steps_from_the_parent ... ok
+test snova::tests::snova_block_signature_timing ... ignored, near-limit block signature benchmark
+test pow::tests::one_half_life_doubles_or_halves ... ok
+test pow::tests::on_schedule_keeps_the_target ... ok
+test pow::tests::clamps ... ok
+test address::tests::addresses ... ok
+test tx::tests::roundtrip_and_hashes ... ok
+test tx::tests::shape_rules ... ok
+test u256::tests::bytes_roundtrip_and_order ... ok
+test u256::tests::division_and_work ... ok
+test u256::tests::mul_shift ... ok
+test tx::tests::signatures_bind_chain_and_content ... ok
+test pow::tests::fractional_steps_follow_the_bch_polynomial ... ok
+test snova::tests::snova_backends_agree ... ok
+test pow::tests::emission_schedule ... ok
+test pow::tests::a_returning_miner_does_not_flood_the_chain ... ok
+test snova::tests::snova_parallel_block_checks_inputs_in_a_single_transfer ... ok
+test snova::tests::snova_parallel_block_signature_checks_match_serial_results ... ok
+
+test result: ok. 27 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/chain.rs (target/debug/deps/chain-849474eb9d1cbceb)
+
+running 21 tests
+test cheap_checks_come_first ... ok
+test fund_coinbase_has_the_same_maturity_as_miner_coinbase ... ok
+test double_spend_and_wrong_key ... ok
+test issuance_matches_the_formula ... ok
+test mine_and_spend ... ok
+test fund_boundary_rejects_underpayment_and_preserves_miner_fees ... ok
+test development_fund_share_and_sunset ... ok
+test rejections ... ok
+test a_restored_snapshot_equals_the_chain_and_keeps_working ... ok
+test reorg_limit_refuses_deep_forks ... ok
+test epochs_change_the_weights ... ok
+test reorg_limit_waits_for_min_chain_work ... ok
+test unclaimed_subsidy_does_not_inflate_the_next_reward ... ok
+test reorg_to_more_work_and_back_on_invalid ... ok
+test fund_sunset_reorg_snapshot_and_replay_agree ... ok
+test undo_restores_exactly_after_reorg_and_failed_connect ... ok
+test supply_audit_and_utxo_hash ... ok
+test trusted_replay_locator_and_spend_checks ... ok
+test upcoming_epochs_are_announced_after_the_anchor ... ok
+test old_bodies_leave_memory_and_a_deep_reorg_reads_them_back ... ok
+test headers_first ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/conditions.rs (target/debug/deps/conditions-05054817150e6a47)
+
+running 6 tests
+test encodings_are_canonical_and_txids_exclude_signatures ... ok
+test one_way_payment_channel ... ok
+test two_of_two_needs_both_keys_in_order ... ok
+test relative_lock_counts_from_the_coins_block ... ok
+test kind_2_waits_for_the_activation_height ... ok
+test htlc_claim_with_the_preimage_refund_after_the_timeout ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/contracts.rs (target/debug/deps/contracts-115b1ea29b9ae5d2)
+
+running 5 tests
+test encodings_round_trip_and_flags_ride_in_the_unlock_byte ... ok
+test anyone_can_pay_lets_others_add_inputs_but_not_change_outputs ... ok
+test revocable_htlc_paths_and_their_delays ... ok
+test contracts_wait_for_their_activation_height ... ok
+test revocable_output_owner_waits_revoker_does_not ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/emission.rs (target/debug/deps/emission-037da09531bfa614)
+
+running 2 tests
+test monetary_constants_rounding_and_tail_boundary ... ok
+test full_fund_window_matches_independent_integer_projection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/fuzz.rs (target/debug/deps/fuzz-91badedd5be90f13)
+
+running 2 tests
+test mutated_blocks_are_refused_without_panicking ... ok
+test decoders_never_panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/mainnet_profile.rs (target/debug/deps/mainnet_profile-b3f8488d3399d49f)
+
+running 2 tests
+test candidate_is_distinct_and_public_start_is_not_configured ... ok
+test incomplete_or_test_parameters_cannot_be_a_mainnet_candidate ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pqc_vectors.rs (target/debug/deps/pqc_vectors-260768a163eae7cc)
+
+running 1 test
+test nist_ml_dsa_44 ... ignored, requires PQC_ACVP_TSV prepared from the pinned NIST files
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pqc_wallet.rs (target/debug/deps/pqc_wallet-327e8923a04da2e2)
+
+running 3 tests
+test scheduled_snova_test_signature_is_rejected_before_activation ... ok
+test scheduled_test_signature_is_rejected_before_activation ... ok
+test restored_wallet_spends_after_legacy_migration ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/snapshot_activation.rs (target/debug/deps/snapshot_activation-86df8a588a5843a8)
+
+running 2 tests
+test snapshot_refuses_changed_activation_schedule ... ok
+test legacy_snapshot_and_none_versus_zero_require_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/requant_node-5029867aa55293e6)
+
+running 38 tests
+test node::storage_failure_tests::storage_failure_child ... ok
+test explorer::faucet_proxy_tests::forwarded_identity_requires_an_exact_trusted_peer ... ok
+test explorer::tests::dates_and_units ... ok
+test msg::compat::hello_tolerates_extensions ... ok
+test node::tests::inbound_limits_count_networks ... ok
+test node::tests::misbehaviour_points ... ok
+test msg::tests::roundtrip_and_rejections ... ok
+test node::tests::newer_peers_and_solicited_messages ... ok
+test network_identity::tests::damaged_legacy_header_is_preserved_and_refused ... ok
+test addrbook::tests::routing_backoff_and_persistence ... ok
+test pool::durability_tests::crash_child ... ok
+test node::tests::bans_last_only_within_one_version ... ok
+test network_identity::tests::identity_rejects_another_chain_or_genesis_without_modifying_files ... ok
+test network_identity::tests::legacy_adoption_checks_first_block_before_any_truncation ... ok
+test pool::durability_tests::a_second_writer_cannot_reset_accounting ... ok
+test pool::durability_tests::malformed_ledgers_pause_and_are_preserved ... ok
+test epochs::tests::weights_file_checks_like_memory_and_is_rebuilt_when_damaged ... ok
+test pool::durability_tests::corrupted_signed_outboxes_are_not_replayed ... ok
+test pool::durability_tests::pending_inputs_stay_reserved_without_mempool ... ok
+test pool::dust_tests::approved_default_depth_requires_ten_active_chain_confirmations ... ok
+test pool::reorg_tests::chained_payouts_wait_for_the_same_parent_after_reorg ... ok
+test pool::dust_tests::payout_batches_respect_the_relay_size_limit_and_preserve_unpaid_debt ... ok
+test pool::reorg_tests::crash_after_reorg_before_ledger_reconciliation_replays_once ... ok
+test node::storage_failure_tests::sync_failure_stops_and_recovers ... ok
+test node::storage_failure_tests::write_failure_stops_and_recovers ... ok
+test release::tests::a_failing_update_is_rolled_back_after_three_starts ... ok
+test release::tests::manifests_verify_and_roundtrip ... ok
+test store::tests::bodies_read_back_by_id ... ok
+test store::tests::records_survive_reopen_and_torn_tail_is_cut ... ok
+test pool::reorg_tests::conflicting_branch_holds_debt_and_old_payment_can_return ... ok
+test pool::reorg_tests::legacy_confirmed_recovers_bytes_but_missing_or_returned_requires_reconciliation ... ok
+test pool::reorg_tests::missing_funding_block_does_not_refund_and_resumes_when_it_returns ... ok
+test pool::reorg_tests::stale_index_and_zero_confirmation_policy_cannot_authorize_payment ... ok
+test pool::durability_tests::reconciliation_crash_keeps_debit_for_confirmed_or_held ... ok
+test pool::reorg_tests::shallow_and_confirmed_reorg_replay_exact_payment_after_restart ... ok
+test pool::dust_tests::exact_payout_change_fee_and_small_credit_boundaries ... ok
+test pool::durability_tests::write_failures_pause_before_relay_and_recover ... ok
+test pool::durability_tests::crash_boundaries_keep_one_payment ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.40s
+
+     Running unittests src/main.rs (target/debug/deps/requantd-1f08e9e02f2e3635)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (target/debug/deps/api-17e78ccd033e9807)
+
+running 1 test
+test public_api ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/epoch_files.rs (target/debug/deps/epoch_files-0b4ad3376714943e)
+
+running 1 test
+test epochs_change_with_weights_in_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.72s
+
+     Running tests/faucet.rs (target/debug/deps/faucet-dee21fdb677ae9cd)
+
+running 1 test
+test faucet_sends_once_a_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/fuzz_msg.rs (target/debug/deps/fuzz_msg-4b944a4b8b4a672b)
+
+running 1 test
+test message_decoder_never_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mempool.rs (target/debug/deps/mempool-fb0166509cc863b8)
+
+running 10 tests
+test replace_by_fee_rules ... ok
+test dust_in_a_valid_block_is_still_consensus_valid_and_can_be_spent ... ok
+test dust_policy_is_opt_in_and_packages_cannot_bypass_it ... ok
+test fee_estimate_follows_the_queue ... ok
+test blocks_take_the_best_package_child_pays_for_parent ... ok
+test a_parent_nothing_pays_for_leaves_the_pool ... ok
+test package_relay_a_child_pays_for_a_parent_below_the_minimum ... ok
+test time_locked_transactions_wait_outside_the_pool ... ok
+test minimum_fee_eviction_by_rate_and_descendants ... ok
+test a_well_paying_child_protects_its_parent_from_eviction ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/network_identity.rs (target/debug/deps/network_identity-15a3e257188d382c)
+
+running 3 tests
+test p2p_frame_from_another_network_is_rejected ... ok
+test main_cli_and_library_fail_before_creating_data ... ok
+test rpc_identity_and_genesis_guard_survive_a_real_restart ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+     Running tests/pool.rs (target/debug/deps/pool-e2600720b6477a96)
+
+running 1 test
+test pool_shares_blocks_and_payouts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.03s
+
+     Running tests/rpc.rs (target/debug/deps/rpc-d78bba743dea66f2)
+
+running 2 tests
+test an_rpc_open_to_other_machines_needs_a_token ... ok
+test rpc_formats_methods_long_poll_and_cookie ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/signature_activation.rs (target/debug/deps/signature_activation-acb954094e5391bb)
+
+running 2 tests
+test snova_reorg_mempool_restart_and_rule_changes ... ok
+test ml_dsa_reorg_mempool_restart_and_rule_changes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.65s
+
+     Running tests/snapshot.rs (target/debug/deps/snapshot-afb2549cf5574084)
+
+running 1 test
+test restart_from_snapshot_replays_only_the_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.17s
+
+     Running tests/two_nodes.rs (target/debug/deps/two_nodes-16017e1149e76f54)
+
+running 10 tests
+test junk_body_does_not_kill_a_valid_header ... ok
+test getwork_submitwork_roundtrip ... ok
+test orphan_pool_is_bounded ... ok
+test signed_releases_spread_and_persist ... ok
+test pqc_native_relay::pqc_mixed_block_relay ... ok
+test pqc_native_relay::snova_mixed_block_relay ... ok
+test discovery_history_and_unconfirmed_change ... ok
+test sync_relay_mine_and_restart ... ok
+test packages_relay_and_survive_a_restart ... ok
+test headers_first_sync_from_two_peers ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.46s
+
+     Running unittests src/lib.rs (target/debug/deps/requant_wallet-ca03b725ddefeb66)
+
+running 36 tests
+test btc::tests::basic_auth_encoding ... ok
+test hd::tests::hmac_sha512_rfc4231_case_2 ... ok
+test backend::tls_tests::an_https_api_address_goes_over_tls ... ok
+test fund::test_network_fund_address ... ok
+test contracts::tests::a_tampered_condition_file_is_refused ... ok
+test hd::tests::slip10_ed25519_vector_1 ... ok
+test btc::tests::wrong_keys_secrets_and_amounts_are_refused ... ok
+test import_and_dust_limits::import_cost_is_rejected_before_argon2_allocation ... ok
+test hd::tests::word_list_is_the_bip39_one ... ok
+test btc::tests::script_address_and_both_paths ... ok
+test import_and_dust_limits::dust_change_boundaries_preserve_payments_and_exact_fees ... ok
+test maker::tests::the_fee_budget_counts_a_day_of_trx_given_away ... ok
+test payment_batch_limits::recipient_batch_size_is_checked_before_signing ... ok
+test hd::tests::phrases_are_checked_and_forgiving_about_form ... ok
+test channel::tests::forged_files_and_states_are_refused ... ok
+test ln::tests::decodes_a_regtest_hold_invoice_from_lnd ... ok
+test swap::tests::prices_confirmations_and_time_locks ... ok
+test contracts::tests::every_path_unlocks_its_condition_and_signs ... ok
+test channel::tests::a_channel_from_opening_to_closing ... ok
+test swap::tests::the_taker_checks_a_usdt_offer ... ok
+test tests::change_too_small_to_spend_goes_to_the_fee ... ok
+test swap::tests::the_taker_checks_the_offer ... ok
+test tron::tests::addresses_and_known_ids ... ok
+test tests::transfer_building ... ok
+test tron::tests::protobuf_matches_a_known_transaction ... ok
+test tron::tests::revert_reasons ... ok
+test pqc::tests::pqc_payment_pays_for_the_full_witness_and_checks_the_network ... ok
+test legacy_input_limits::legacy_builder_respects_the_relay_size_budget ... ok
+test wallet::tests::offline_payment_is_checked_against_the_seed ... ok
+test wallet::tests::restore_scan_finds_used_addresses_past_gaps ... ok
+test tests::payments_fees_and_sweeps ... ok
+test hd::tests::bip39_vectors ... ok
+test pqc::tests::pqc_key_recovery_preserves_the_owner ... ok
+test pqc::tests::snova_wallet_recovers_and_pays_only_on_its_network ... ok
+test wallet::tests::file_roundtrip_watch_copy_and_encryption ... ok
+test keyfile::encrypted_key_files ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.79s
+
+     Running unittests src/bin/requant-maker.rs (target/debug/deps/requant_maker-15a8d4f9335e3f17)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/requant_wallet-25e8975bee81532e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/btc_regtest.rs (target/debug/deps/btc_regtest-4c75bcb86e96f204)
+
+running 1 test
+test htlc_claim_and_refund_on_bitcoind_regtest ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (target/debug/deps/cli-a4874a0408ec19c0)
+
+running 3 tests
+test wallet_end_to_end ... ok
+test a_payment_channel_closed_by_the_server_and_one_refunded ... ok
+test conditions_from_the_wallet_htlc_and_two_of_two ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.29s
+
+     Running tests/dust_relay.rs (target/debug/deps/dust_relay-3c29797ecd841bd1)
+
+running 1 test
+test funded_online_offline_and_legacy_plans_preserve_exact_fees_under_both_policies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/network_identity.rs (target/debug/deps/network_identity-52a3124ae214ca2f)
+
+running 4 tests
+test endpoint_identity_requires_main_genesis_and_rejects_conflicting_test_identity ... ok
+test main_wallet_cli_cannot_create_keys_before_launch_parameters_exist ... ok
+test offline_candidate_payment_uses_the_main_path_and_signing_domain ... ok
+test same_phrase_separates_main_keys_and_preserves_legacy_recovery ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/tron_nile.rs (target/debug/deps/tron_nile-07cc2904930dbd8b)
+
+running 2 tests
+test transfers_and_a_contract_call_on_nile ... ok
+test lend_energy_and_take_it_back_on_nile ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests requant_consensus
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests requant_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests requant_wallet
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

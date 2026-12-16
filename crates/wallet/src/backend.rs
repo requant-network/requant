@@ -22,6 +22,13 @@ pub enum Backend {
 }
 
 impl Backend {
+    /// Check before any address lookup or submission. Older test nodes may omit
+    /// identity fields, but mainnet requires both; a contradictory field always fails.
+    pub fn check_network(&self, net: &requant_consensus::params::Network) -> io::Result<()> {
+        let info = self.call("getinfo", json!([]))?;
+        check_network_info(net, &info)
+    }
+
     /// `http://host:port`, `http://host` (port 80), `host:port`, or `https://host[:port][/prefix]`.
     pub fn api(url: &str) -> Result<Backend, String> {
         if let Some(rest) = url.strip_prefix("https://") {
@@ -166,4 +173,24 @@ mod tls_tests {
         assert!(Backend::api("https://a.example.org/x?y=1").is_err());
         assert!(matches!(Backend::api("http://127.0.0.1:19380"), Ok(Backend::Api { .. })));
     }
+}
+
+/// Validate server identity without treating it as proof of the server's honesty.
+pub fn check_network_info(net: &requant_consensus::params::Network, info: &Value) -> io::Result<()> {
+    let fail = || io::Error::new(io::ErrorKind::InvalidData, "node identity differs from the selected network");
+    if info["network"] != net.name {
+        return Err(fail());
+    }
+    let expected = [
+        ("chain_id", requant_node::rpc::hex(&net.chain_id)),
+        ("genesis", requant_node::rpc::hex(&requant_consensus::block::genesis(net).id(net))),
+    ];
+    for (field, value) in expected {
+        match info.get(field) {
+            Some(got) if got.as_str() == Some(value.as_str()) => {}
+            None if net.name != "main" => {}
+            _ => return Err(fail()),
+        }
+    }
+    Ok(())
 }
