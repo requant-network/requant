@@ -20,6 +20,15 @@ fn http(addr: SocketAddr, verb: &str, path: &str, body: &str) -> (u16, String, V
     (status, head.to_string(), serde_json::from_str(body).unwrap_or(Value::Null))
 }
 
+fn html(addr: SocketAddr, path: &str) -> String {
+    let mut stream = std::net::TcpStream::connect(addr).unwrap();
+    stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    write!(stream, "GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").unwrap();
+    let mut response = String::new();
+    stream.read_to_string(&mut response).unwrap();
+    response.split_once("\r\n\r\n").unwrap().1.to_string()
+}
+
 #[test]
 fn public_api() {
     let dir = std::env::temp_dir().join(format!("requant-api-{}", std::process::id()));
@@ -64,6 +73,15 @@ fn public_api() {
     assert_eq!(code, 200);
     assert!(head.contains("Access-Control-Allow-Origin: *"), "{head}");
     assert_eq!(info["network"], "regtest");
+    for path in ["/", "/network", "/block/0", "/nothing"] {
+        let rendered = html(explorer, path);
+        assert!(rendered.contains("class=\"tag\">regtest<"), "{path}");
+    }
+    let rendered = html(explorer, "/network");
+    assert!(rendered.contains(info["chain_id"].as_str().unwrap()));
+    assert!(rendered.contains(info["genesis"].as_str().unwrap()));
+    let wrong_address = requant_consensus::address::address(&Network::test(), &payee);
+    assert_eq!(http(explorer, "GET", &format!("/address/{wrong_address}"), "").0, 404);
     assert_eq!(info.get("snova_activation_height"), Some(&Value::Null));
     assert_eq!(info["snova_active"], false);
     assert_eq!(http(explorer, "OPTIONS", "/api/tx", "").0, 204);

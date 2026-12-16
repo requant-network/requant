@@ -8,6 +8,7 @@
 use crate::node::{now, Shared};
 use requant_consensus::address::{address, format_amount, parse_address};
 use requant_consensus::block::Block;
+use requant_consensus::params::Network;
 use requant_consensus::tx::{Hash, Tx};
 use requant_consensus::u256::U256;
 use std::io::{self, BufRead, BufReader, Read, Write};
@@ -123,11 +124,15 @@ fn handle(shared: &Shared, stream: TcpStream) -> io::Result<()> {
             .take(100)
             .collect();
         let mut st = shared.lock().unwrap();
-        let outcome = match parse_address(&st.chain.net, &to) {
-            Err(_) => Err("that is not a test-network address (trq1...)".to_string()),
-            Ok(owner) => crate::faucet::request(&mut st, ip, owner),
-        };
-        ("200 OK", faucet_page(&st, Some(outcome)))
+        if st.chain.net.name == "main" {
+            not_found(&st.chain.net, "Faucet")
+        } else {
+            let outcome = match parse_address(&st.chain.net, &to) {
+                Err(_) => Err("not a test-network address for this network".to_string()),
+                Ok(owner) => crate::faucet::request(&mut st, ip, owner),
+            };
+            ("200 OK", faucet_page(&st, Some(outcome)))
+        }
     } else {
         route(shared, &path, &host)
     };
@@ -339,25 +344,54 @@ code.cmd2{display:block;user-select:all;background:var(--bg);border:1px solid va
 .note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
 "#;
 
-fn page(title: &str, body: &str, refresh: bool) -> String {
+fn network_label(net: &Network) -> &str {
+    match net.name {
+        "main" => "mainnet",
+        "test" => "testnet",
+        name => name,
+    }
+}
+
+fn network_title(net: &Network) -> String {
+    match net.name {
+        "main" => "Requant main network".into(),
+        "test" => "Requant test network".into(),
+        name => format!("Requant {name} network"),
+    }
+}
+
+fn page(net: &Network, title: &str, body: &str, refresh: bool) -> String {
     let meta = if refresh { "<meta http-equiv=\"refresh\" content=\"30\">" } else { "" };
     let on = |t: &str| if title == t { " class=\"on\"" } else { "" };
+    let label = esc(network_label(net));
+    let footer = esc(&network_title(net));
+    let notice = if net.name == "main" { "" } else { " · test coins have no value" };
+    let faucet = if net.name == "main" { String::new() } else {
+        format!("<a href=\"/faucet\"{}>Faucet</a>", on("Faucet"))
+    };
+    let safe_title = esc(title);
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">{meta}\
-<title>{title} · Requant</title><style>{STYLE}</style></head><body>\
-<div class=\"top\"><div class=\"in\"><a class=\"brand\" href=\"/\"><span class=\"logo\">R</span>Requant</a><span class=\"tag\">testnet</span>\
-<nav><a href=\"/\"{}>Explorer</a><a href=\"/network\"{}>Network</a><a href=\"/pool\"{}>Pool</a><a href=\"/faucet\"{}>Faucet</a></nav>\
+<title>{safe_title} · Requant</title><style>{STYLE}</style></head><body>\
+<div class=\"top\"><div class=\"in\"><a class=\"brand\" href=\"/\"><span class=\"logo\">R</span>Requant</a><span class=\"tag\">{label}</span>\
+<nav><a href=\"/\"{}>Explorer</a><a href=\"/network\"{}>Network</a><a href=\"/pool\"{}>Pool</a>{faucet}</nav>\
 <form action=\"/search\"><input name=\"q\" placeholder=\"Search block height, block id, txid or address\" aria-label=\"Search\"></form></div></div>\
-<main>{body}<footer>Requant test network · test coins have no value · <a href=\"https://github.com/requant-network/requant\">source</a></footer></main></body></html>",
-        on("Requant test network"),
-        on("Network"),
-        on("Mining pool"),
-        on("Faucet")
+<main>{body}<footer>{footer}{notice} · <a href=\"https://github.com/requant-network/requant\">source</a></footer></main></body></html>",
+        on(&network_title(net)), on("Network"), on("Mining pool")
     )
 }
 
-fn not_found(what: &str) -> (&'static str, String) {
-    ("404 Not Found", page("Not found", &format!("<h2>{what} not found</h2>"), false))
+fn not_found(net: &Network, what: &str) -> (&'static str, String) {
+    ("404 Not Found", page(net, "Not found", &format!("<h2>{what} not found</h2>"), false))
+}
+
+fn network_identity(net: &Network) -> String {
+    let chain_id = hex(&net.chain_id);
+    let genesis = hex(&requant_consensus::block::genesis(net).id(net));
+    format!("<section class=\"panel\"><h2>Network identity</h2><dl>\
+        <dt>Network</dt><dd>{}</dd><dt>Chain ID</dt><dd><code class=\"cmd2\">{chain_id}</code></dd>\
+        <dt>Genesis</dt><dd><code class=\"cmd2\">{genesis}</code></dd></dl>\
+        <p>Compare these identifiers with your wallet and other nodes before using this network.</p></section>", esc(net.name))
 }
 
 fn route(shared: &Shared, path: &str, host: &str) -> (&'static str, String) {
@@ -375,19 +409,19 @@ fn route(shared: &Shared, path: &str, host: &str) -> (&'static str, String) {
                 .or_else(|| unhex32(key).filter(|id| st.chain.contains(id)));
             match id {
                 Some(id) => ("200 OK", block_page(&st, &id)),
-                None => not_found("Block"),
+                None => not_found(net, "Block"),
             }
         }
         ["", "tx", key] => match unhex32(key) {
-            Some(txid) => tx_page(&st, &txid).map(|b| ("200 OK", b)).unwrap_or_else(|| not_found("Transaction")),
-            None => not_found("Transaction"),
+            Some(txid) => tx_page(&st, &txid).map(|b| ("200 OK", b)).unwrap_or_else(|| not_found(net, "Transaction")),
+            None => not_found(net, "Transaction"),
         },
         ["", "address", a] => match parse_address(net, a) {
             Ok(owner) => ("200 OK", address_page(&st, &owner)),
-            Err(_) => not_found("Address"),
+            Err(_) => not_found(net, "Address"),
         },
         ["", "network"] => ("200 OK", network_page(&st)),
-        ["", "faucet"] => ("200 OK", faucet_page(&st, None)),
+        ["", "faucet"] if net.name != "main" => ("200 OK", faucet_page(&st, None)),
         ["", "pool", "miner"] => {
             let q: String = query
                 .split('&')
@@ -403,16 +437,16 @@ fn route(shared: &Shared, path: &str, host: &str) -> (&'static str, String) {
             let owner = parse_address(net, a).ok().or_else(|| unhex32(a));
             match (owner, crate::pool::stats(&st)) {
                 (Some(o), Some(s)) => match crate::pool::miner_stats(&st, &o) {
-                    Some(m) => ("200 OK", miner_page(&m, host, s["port"].as_u64().unwrap_or(0))),
-                    None => not_found("Pool (this node runs none)"),
+                    Some(m) => ("200 OK", miner_page(net, &m, host, s["port"].as_u64().unwrap_or(0))),
+                    None => not_found(net, "Pool (this node runs none)"),
                 },
-                (None, _) => not_found("Address"),
-                (_, None) => not_found("Pool (this node runs none)"),
+                (None, _) => not_found(net, "Address"),
+                (_, None) => not_found(net, "Pool (this node runs none)"),
             }
         }
         ["", "pool"] => match crate::pool::stats(&st) {
-            Some(s) => ("200 OK", pool_page(&s, host)),
-            None => not_found("Pool (this node runs none)"),
+            Some(s) => ("200 OK", pool_page(net, &s, host)),
+            None => not_found(net, "Pool (this node runs none)"),
         },
         ["", "search"] => {
             let q: String = query
@@ -434,10 +468,10 @@ fn route(shared: &Shared, path: &str, host: &str) -> (&'static str, String) {
             };
             match target {
                 Some(t) => ("302 Found", format!("REDIRECT {t}")),
-                None => not_found("Search result"),
+                None => not_found(net, "Search result"),
             }
         }
-        _ => not_found("Page"),
+        _ => not_found(net, "Page"),
     }
 }
 
@@ -513,15 +547,19 @@ fn home(st: &crate::node::State) -> String {
         );
     }
     body += "</table></div>";
-    page("Requant test network", &body, true)
+    page(&st.chain.net, &network_title(&st.chain.net), &body, true)
 }
 
 /// The faucet: a form for an address, and the outcome of a request.
 fn faucet_page(st: &crate::node::State, outcome: Option<Result<Hash, String>>) -> String {
+    if st.chain.net.name == "main" {
+        return not_found(&st.chain.net, "Faucet").1;
+    }
     let Some(f) = &st.faucet else {
-        return page("Faucet", "<h1>Faucet</h1><p class=\"sub\">This node runs no faucet.</p>", false);
+        return page(&st.chain.net, "Faucet", "<h1>Faucet</h1><p class=\"sub\">This node runs no faucet.</p>", false);
     };
     let net = &st.chain.net;
+    let network_arg = esc(net.name);
     let balance: u64 = crate::faucet::coins(st, &f.owner).iter().map(|c| c.1).sum();
     let mut body = format!(
         "<h1>Faucet</h1><p class=\"sub\">Test coins for trying the network: {} RQT per request, once a day per          address. Test coins have no value.</p>",
@@ -541,7 +579,7 @@ fn faucet_page(st: &crate::node::State, outcome: Option<Result<Hash, String>>) -
         }
         None => {}
     }
-    body += "<form class=\"lookup\" method=\"post\" action=\"/faucet\" style=\"margin:16px 0;max-width:720px\">             <input name=\"to\" placeholder=\"Your test-network address (trq1...)\" aria-label=\"Address\" required>             <button class=\"btn pri\">Send me coins</button></form>";
+    body += "<form class=\"lookup\" method=\"post\" action=\"/faucet\" style=\"margin:16px 0;max-width:720px\">             <input name=\"to\" placeholder=\"Your address on this test network\" aria-label=\"Address\" required>             <button class=\"btn pri\">Send me coins</button></form>";
     let left = balance / f.cfg.amount.max(1);
     body += "<div class=\"kpis\">";
     body += &kpi(
@@ -563,9 +601,9 @@ fn faucet_page(st: &crate::node::State, outcome: Option<Result<Hash, String>>) -
         "<div class=\"panel\" style=\"margin-top:14px\"><h3>Top up the faucet</h3>\
          <p>Mined more test coins than you need? Send them to the faucet so others can try the network:</p>\
          <code class=\"cmd2\">{fa}</code>\
-         <code class=\"cmd2\">requant-wallet send my.key {fa} 100</code>\
+         <code class=\"cmd2\">requant-wallet send my.key {fa} 100 --network {network_arg}</code>\
          <p style=\"margin-top:8px\"><a href=\"/address/{fa}\">Faucet address on the explorer</a>. No address yet? \
-         <code>requant-wallet keygen my.key</code> prints one.</p></div>\
+         <code>requant-wallet keygen my.key --network {network_arg}</code> prints one.</p></div>\
          <h2>Recent</h2><div class=\"tbl\"><table><thead><tr><th>Time (UTC)</th><th>To</th><th>Transaction</th></tr></thead><tbody>"
     );
     if f.recent.is_empty() {
@@ -581,7 +619,7 @@ fn faucet_page(st: &crate::node::State, outcome: Option<Result<Hash, String>>) -
         );
     }
     body += "</tbody></table></div>";
-    page("Faucet", &body, false)
+    page(&st.chain.net, "Faucet", &body, false)
 }
 
 /// This node's view of the network: its peers (software and height, not their addresses) and the
@@ -622,7 +660,9 @@ fn network_page(st: &crate::node::State) -> String {
     for (v, l) in cards {
         body += &format!("<div class=\"card\"><div class=\"k\">{l}</div><div class=\"v\">{v}</div></div>");
     }
-    body += "</div><h2>Software of the peers</h2><div class=\"tbl\"><table><thead><tr><th>Version</th><th class=\"r\">Peers</th></tr></thead><tbody>";
+    body += "</div>";
+    body += &network_identity(&st.chain.net);
+    body += "<h2>Software of the peers</h2><div class=\"tbl\"><table><thead><tr><th>Version</th><th class=\"r\">Peers</th></tr></thead><tbody>";
     if versions.is_empty() {
         body += "<tr><td colspan=\"2\" class=\"empty\">No peers connected.</td></tr>";
     }
@@ -679,7 +719,7 @@ fn network_page(st: &crate::node::State) -> String {
         );
     }
     body += "</tbody></table></div>";
-    page("Network", &body, true)
+    page(&st.chain.net, "Network", &body, true)
 }
 
 fn block_page(st: &crate::node::State, id: &Hash) -> String {
@@ -725,7 +765,7 @@ fn block_page(st: &crate::node::State, id: &Hash) -> String {
         );
     }
     body += "</table></div>";
-    page(&format!("Block {h}"), &body, false)
+    page(&st.chain.net, &format!("Block {h}"), &body, false)
 }
 
 fn tx_page(st: &crate::node::State, txid: &Hash) -> Option<String> {
@@ -785,7 +825,7 @@ fn tx_page(st: &crate::node::State, txid: &Hash) -> Option<String> {
         );
     }
     body += "</table></div>";
-    Some(page("Transaction", &body, false))
+    Some(page(&st.chain.net, "Transaction", &body, false))
 }
 
 fn address_page(st: &crate::node::State, owner: &Hash) -> String {
@@ -825,7 +865,7 @@ fn address_page(st: &crate::node::State, owner: &Hash) -> String {
         body += &row(&hex(&e.txid), format!("<a href=\"/block/{0}\">{0}</a>", e.height), time, e.received, e.sent);
     }
     body += "</table></div>";
-    page("Address", &body, false)
+    page(&st.chain.net, "Address", &body, false)
 }
 
 fn badge(status: &str) -> String {
@@ -946,18 +986,21 @@ fn rqt(atoms: u64) -> String {
     }
 }
 
-fn pool_page(s: &serde_json::Value, host: &str) -> String {
+fn pool_page(net: &Network, s: &serde_json::Value, host: &str) -> String {
     let n = |v: &serde_json::Value| v.as_u64().unwrap_or(0);
     let f = |v: &serde_json::Value| v.as_f64().unwrap_or(0.0);
     let endpoint = format!("{host}:{}", n(&s["port"]));
     let miners = s["miners"].as_array().cloned().unwrap_or_default();
     let active: Vec<&serde_json::Value> = miners.iter().filter(|m| f(&m["tickets_per_s"]) > 0.0).collect();
-    let (rate, net) = (f(&s["tickets_per_s"]), f(&s["network_tickets_per_s"]));
-    let share = if net > 0.0 { (rate / net * 100.0).min(100.0) } else { 0.0 };
+    let (rate, network_rate) = (f(&s["tickets_per_s"]), f(&s["network_tickets_per_s"]));
+    let share = if network_rate > 0.0 { (rate / network_rate * 100.0).min(100.0) } else { 0.0 };
+    let network = esc(network_label(net));
+    let network_arg = esc(net.name);
+    let faucet_hint = if net.name == "main" { "" } else { "<p>Need test coins? Check the <a href=\"/faucet\">faucet</a>.</p>" };
     let last =
         s["last_block_time"].as_u64().map(|t| format!("last {} ago", ago(t))).unwrap_or_else(|| "none yet".into());
     let mut body = format!(
-        "<div class=\"p-head\"><div><h1>Requant pool</h1><p class=\"sub\">Mine Requant (test network) with an NVIDIA GPU; rewards split by \
+        "<div class=\"p-head\"><div><h1>Requant pool</h1><p class=\"sub\">Mine Requant ({network}) with an NVIDIA GPU; rewards split by \
          shares and paid automatically.</p></div><div class=\"pills\"><span class=\"pill\"><b>PPLNS</b></span>\
          <span class=\"pill\">fee <b>{}%</b></span><span class=\"pill\">min payout <b>{} RQT</b></span>\
          <span class=\"pill\">payouts every <b>{} min</b></span><span class=\"pill\">maturity <b>{} blocks</b></span>\
@@ -972,7 +1015,7 @@ fn pool_page(s: &serde_json::Value, host: &str) -> String {
     body += &kpi("Pool rate", &unit(rate, "tickets/s"), &format!("{share:.1}% of the network"), true);
     body += &kpi(
         "Network rate",
-        &unit(net, "tickets/s"),
+        &unit(network_rate, "tickets/s"),
         &format!("difficulty {}tickets / block", si(f(&s["difficulty"]))),
         false,
     );
@@ -1021,7 +1064,7 @@ fn pool_page(s: &serde_json::Value, host: &str) -> String {
     );
     body += &format!(
         "<div class=\"panel\"><h3>Start mining</h3><ol class=\"steps\">\
-         <li><b>Get a wallet address.</b> <code>requant-wallet keygen my.key</code> prints your address and key hash \
+         <li><b>Get a wallet address.</b> <code>requant-wallet keygen my.key --network {network_arg}</code> prints your address and key hash \
          (<a href=\"https://github.com/requant-network/requant/releases/latest\">wallet download</a>).</li>\
          <li><b>Download CPPminer</b> (NVIDIA RTX 20xx or newer, AMD, Intel, Android phones):<div class=\"dl\">\
          <a class=\"btn pri\" href=\"https://github.com/danifest751/CPPminer/releases/latest\">Windows</a>\
@@ -1030,9 +1073,9 @@ fn pool_page(s: &serde_json::Value, host: &str) -> String {
          <li><b>Run it</b> with your key hash; <code>--worker</code> names the device:\
          <code class=\"cmd2\">cppminer --algo tnet --rpc {endpoint} --payee YOUR_KEY_HASH --worker rig1</code></li>\
          </ol><h3 style=\"margin-top:4px\">Your statistics</h3>\
-         <form class=\"lookup\" action=\"/pool/miner\"><input name=\"addr\" placeholder=\"Your address trq1... or key hash\" aria-label=\"Address\">\
+         <form class=\"lookup\" action=\"/pool/miner\"><input name=\"addr\" placeholder=\"Your address or key hash\" aria-label=\"Address\">\
          <button class=\"btn pri\">Show</button></form>\
-         <p style=\"margin-top:10px\">No coins to try a transfer? The <a href=\"/faucet\">faucet</a> sends 10 RQT a day.</p></div></div>"
+         {faucet_hint}</div></div>"
     );
 
     // network figures
@@ -1050,7 +1093,7 @@ fn pool_page(s: &serde_json::Value, host: &str) -> String {
         &format!("{} transfers", n(&nw["transfers"])),
         false,
     );
-    body += &kpi("Block height", &format!("{}", n(&nw["height"])), "test network", false);
+    body += &kpi("Block height", &format!("{}", n(&nw["height"])), network_label(net), false);
     body += "</div>";
 
     // miners
@@ -1149,11 +1192,11 @@ fn pool_page(s: &serde_json::Value, host: &str) -> String {
         );
     }
     body += "</tbody></table></div>";
-    page("Mining pool", &body, true)
+    page(net, "Mining pool", &body, true)
 }
 
 /// One miner: rate and its history, devices, balance, maturing credits, payouts.
-fn miner_page(m: &serde_json::Value, host: &str, port: u64) -> String {
+fn miner_page(net: &Network, m: &serde_json::Value, host: &str, port: u64) -> String {
     let n = |v: &serde_json::Value| v.as_u64().unwrap_or(0);
     let f = |v: &serde_json::Value| v.as_f64().unwrap_or(0.0);
     let a = m["address"].as_str().unwrap_or("");
@@ -1258,7 +1301,7 @@ fn miner_page(m: &serde_json::Value, host: &str, port: u64) -> String {
         );
     }
     body += "</tbody></table></div>";
-    page("Mining pool", &body, true)
+    page(net, "Mining pool", &body, true)
 }
 
 fn row(txid: &str, height: String, time: String, received: u64, sent: u64) -> String {
@@ -1276,6 +1319,36 @@ fn row(txid: &str, height: String, time: String, received: u64, sent: u64) -> St
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn network_identity_and_navigation_follow_the_profile() {
+        let main = requant_consensus::params::MainnetLaunch {
+            genesis_time: 1_800_000_000,
+            genesis_target: U256::low_mask(229),
+            dev_fund: [42; 32],
+            wallet_coin_type: 777_777,
+            seeds: &["a.example:9333", "b.example:9333"],
+        }.network().unwrap();
+        assert!(Network::mainnet().is_err());
+        for net in [Network::test(), Network::regtest(), main] {
+            let identity = network_identity(&net);
+            let genesis = hex(&requant_consensus::block::genesis(&net).id(&net));
+            assert!(identity.contains(&genesis));
+            assert!(identity.contains(&hex(&net.chain_id)));
+            for rendered in [
+                page(&net, "Network", &identity, false),
+                not_found(&net, "Page").1,
+                pool_page(&net, &serde_json::json!({}), "example.test"),
+                miner_page(&net, &serde_json::json!({}), "example.test", 19334),
+            ] {
+                assert!(rendered.contains(&format!("class=\"tag\">{}<", network_label(&net))));
+                assert_eq!(rendered.contains("href=\"/faucet\""), net.name != "main");
+                assert_eq!(rendered.contains("test coins have no value"), net.name != "main");
+            }
+            let pool = pool_page(&net, &serde_json::json!({}), "example.test");
+            assert!(pool.contains(&format!("--network {}", net.name)));
+        }
+    }
 
     #[test]
     fn dates_and_units() {
