@@ -1,0 +1,15 @@
+   Compiling requant-node v0.18.4 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.37s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-f0969735582e2afd)
+
+running 3 tests
+test node::storage_failure_tests::storage_failure_child ... ok
+snapshot: height 1, 0 more records to replay
+snapshot: height 1, 0 more records to replay
+replayed 1 blocks, height 1
+replayed 1 blocks, height 1
+test node::storage_failure_tests::sync_failure_stops_and_recovers ... ok
+test node::storage_failure_tests::write_failure_stops_and_recovers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 2.57s
+

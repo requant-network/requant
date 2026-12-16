@@ -1,0 +1,119 @@
+   Compiling requant-node v0.18.4 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.73s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-f0969735582e2afd)
+
+running 17 tests
+test node::storage_failure_tests::storage_failure_child ... ok
+test node::tests::inbound_limits_count_networks ... ok
+test explorer::tests::dates_and_units ... ok
+test explorer::faucet_proxy_tests::forwarded_identity_requires_an_exact_trusted_peer ... ok
+test node::tests::misbehaviour_points ... ok
+test node::tests::newer_peers_and_solicited_messages ... ok
+test msg::compat::hello_tolerates_extensions ... ok
+test msg::tests::roundtrip_and_rejections ... ok
+test release::tests::manifests_verify_and_roundtrip ... ok
+test addrbook::tests::routing_backoff_and_persistence ... ok
+test node::tests::bans_last_only_within_one_version ... ok
+test release::tests::a_failing_update_is_rolled_back_after_three_starts ... ok
+test store::tests::bodies_read_back_by_id ... ok
+test store::tests::records_survive_reopen_and_torn_tail_is_cut ... ok
+test epochs::tests::weights_file_checks_like_memory_and_is_rebuilt_when_damaged ... ok
+test node::storage_failure_tests::write_failure_stops_and_recovers ... ok
+test node::storage_failure_tests::sync_failure_stops_and_recovers ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.57s
+
+     Running unittests src/main.rs (target/debug/deps/requantd-b89092491ed3ed52)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (target/debug/deps/api-4a303fb8b686a686)
+
+running 1 test
+test public_api ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/epoch_files.rs (target/debug/deps/epoch_files-923575a9bf7786df)
+
+running 1 test
+test epochs_change_with_weights_in_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.57s
+
+     Running tests/faucet.rs (target/debug/deps/faucet-3cc090bf04303417)
+
+running 1 test
+test faucet_sends_once_a_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/fuzz_msg.rs (target/debug/deps/fuzz_msg-5ac1ed46377eef4b)
+
+running 1 test
+test message_decoder_never_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mempool.rs (target/debug/deps/mempool-df38b813df47a77e)
+
+running 10 tests
+test dust_in_a_valid_block_is_still_consensus_valid_and_can_be_spent ... ok
+test replace_by_fee_rules ... ok
+test dust_policy_is_opt_in_and_packages_cannot_bypass_it ... ok
+test fee_estimate_follows_the_queue ... ok
+test blocks_take_the_best_package_child_pays_for_parent ... ok
+test package_relay_a_child_pays_for_a_parent_below_the_minimum ... ok
+test a_parent_nothing_pays_for_leaves_the_pool ... ok
+test time_locked_transactions_wait_outside_the_pool ... ok
+test minimum_fee_eviction_by_rate_and_descendants ... ok
+test a_well_paying_child_protects_its_parent_from_eviction ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/pool.rs (target/debug/deps/pool-3e45e4c284a63862)
+
+running 1 test
+test pool_shares_blocks_and_payouts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.39s
+
+     Running tests/rpc.rs (target/debug/deps/rpc-cde523b545283dc3)
+
+running 2 tests
+test an_rpc_open_to_other_machines_needs_a_token ... ok
+test rpc_formats_methods_long_poll_and_cookie ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/snapshot.rs (target/debug/deps/snapshot-2e32693898448278)
+
+running 1 test
+test restart_from_snapshot_replays_only_the_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.01s
+
+     Running tests/two_nodes.rs (target/debug/deps/two_nodes-33c010996c897bfe)
+
+running 10 tests
+test getwork_submitwork_roundtrip ... ok
+test junk_body_does_not_kill_a_valid_header ... ok
+test orphan_pool_is_bounded ... ok
+test signed_releases_spread_and_persist ... ok
+test pqc_native_relay::snova_mixed_block_relay ... ok
+test pqc_native_relay::pqc_mixed_block_relay ... ok
+test discovery_history_and_unconfirmed_change ... ok
+test packages_relay_and_survive_a_restart ... ok
+test sync_relay_mine_and_restart ... ok
+test headers_first_sync_from_two_peers ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.63s
+
+   Doc-tests requant_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
