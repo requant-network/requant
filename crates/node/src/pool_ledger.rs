@@ -140,7 +140,7 @@ fn validate(v: &Value, owner: Hash, chain_id: Hash) -> io::Result<()> {
             return Err(invalid("payout total mismatch"));
         }
         match row[4].as_str() {
-            Some("pending") => {
+            Some("pending" | "confirming" | "confirmed" | "held") => {
                 let bytes =
                     row[6].as_str().and_then(|s| unhex(s).ok()).ok_or_else(|| invalid("missing signed payout"))?;
                 let tx = Tx::decode_exact(&bytes).map_err(|_| invalid("invalid signed payout"))?;
@@ -168,7 +168,7 @@ fn validate(v: &Value, owner: Hash, chain_id: Hash) -> io::Result<()> {
                     return Err(invalid("payout change has wrong owner"));
                 }
             }
-            Some("confirmed" | "returned") if row[6].is_null() => {}
+            Some("legacy_confirmed") if row[6].is_null() => {}
             _ => return Err(invalid("unknown or incomplete payout status")),
         }
     }
@@ -211,7 +211,7 @@ pub(super) fn load(path: &Path, owner: Hash, chain_id: Hash) -> io::Result<Optio
         .map_err(|_| invalid("unreadable pool ledger or duplicate field"))?
         .0;
     if let Some(version) = v.get("format_version") {
-        if version != 1 || v["owner"] != hex(&owner) || v["chain_id"] != hex(&chain_id) {
+        if (version != 1 && version != 2) || v["owner"] != hex(&owner) || v["chain_id"] != hex(&chain_id) {
             return Err(invalid("unsupported ledger, wrong pool wallet or network"));
         }
         let expected = v
@@ -225,13 +225,24 @@ pub(super) fn load(path: &Path, owner: Hash, chain_id: Hash) -> io::Result<Optio
     } else if marked || v.get("checksum").is_some() || v.get("owner").is_some() || v.get("chain_id").is_some() {
         return Err(invalid("ledger format removed or legacy rollback after migration"));
     }
+    if v.get("format_version").is_none() || v["format_version"] == 1 {
+        // Pre-P2 terminal rows have no replay bytes. Never hide a legacy refund that may pay twice.
+        for row in v["payouts"].as_array_mut().into_iter().flatten() {
+            if row[4] == "returned" {
+                return Err(invalid("legacy returned payout requires operator reconciliation"));
+            }
+            if row[4] == "confirmed" && row[6].is_null() {
+                row[4] = json!("legacy_confirmed");
+            }
+        }
+    }
     validate(&v, owner, chain_id)?;
     Ok(Some(v))
 }
 
 pub(super) fn save(path: &Path, owner: Hash, chain_id: Hash, mut v: Value) -> io::Result<()> {
     validate(&v, owner, chain_id)?;
-    v["format_version"] = json!(1);
+    v["format_version"] = json!(2);
     v["owner"] = json!(hex(&owner));
     v["chain_id"] = json!(hex(&chain_id));
     v["checksum"] = json!(hex(&sha256(v.to_string().as_bytes())));

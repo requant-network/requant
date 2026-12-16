@@ -4,7 +4,7 @@
 //!          [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS] [--rpc-token-file FILE]
 //!          [--no-discover] [--explorer ADDR] [--version]
 //!          [--pool ADDR --pool-key FILE [--pool-fee PERCENT] [--pool-share-bits N] [--pool-min-payout RQT]
-//!           [--pool-payout-every SECS]]
+//!           [--pool-payout-every SECS] --pool-payout-confirmations BLOCKS]
 
 use requant_consensus::params::Network;
 use requant_node::node::{agent, default_max_reorg, start, Config};
@@ -24,6 +24,7 @@ fn main() {
     let mut max_upload = None::<u64>;
     let mut explorer = None;
     let (mut pool_addr, mut pool_key, mut pool_fee, mut share_bits) = (None, None::<[u8; 32]>, 1.0f64, 24u32);
+    let mut payout_confirmations = None;
     let (mut min_payout, mut payout_every) = (100_000_000u64, 600u64);
     let (mut faucet_key, mut faucet_amount, mut faucet_daily) =
         (None::<[u8; 32]>, 1_000_000_000u64, 100_000_000_000u64);
@@ -67,6 +68,15 @@ fn main() {
             }
             "--pool-payout-every" => {
                 payout_every = value(k).parse().unwrap_or_else(|_| usage("bad --pool-payout-every"))
+            }
+            "--pool-payout-confirmations" => {
+                payout_confirmations = Some(
+                    value(k)
+                        .parse::<u64>()
+                        .ok()
+                        .filter(|n| *n > 0)
+                        .unwrap_or_else(|| usage("--pool-payout-confirmations must be positive")),
+                )
             }
             "--notify-url" => notify.url = Some(value(k)),
             "--max-upload" => {
@@ -190,6 +200,8 @@ fn main() {
             share_bits,
             min_payout,
             payout_every,
+            payout_confirmations: payout_confirmations
+                .unwrap_or_else(|| usage("--pool needs --pool-payout-confirmations")),
         }),
         auto_update,
         release_key: requant_node::release::RELEASE_KEY,
