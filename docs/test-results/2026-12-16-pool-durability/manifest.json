@@ -1,0 +1,17 @@
+{
+  "source_commit": "34087cd98062f2c2a46e367068321a8eaad8a1bc",
+  "linux_image": "rust@sha256:251cec8da4689d180f124ef00024c2f83f79d9bf984e43c180a598119e326b84",
+  "linux_arch": "aarch64-unknown-linux-gnu",
+  "linux_exit_code": 0,
+  "linux_cpu_limit": 2,
+  "linux_memory_mib": 1536,
+  "commands": [
+    "cargo test --locked -p requant-node --lib pool::durability_tests",
+    "cargo test --locked -p requant-node --test pool"
+  ],
+  "logs": {
+    "macos-full-before-signature-check.log": "6749909ae5adc66ccf3bf90f3bfa5045adc74e1319962ada9688a9538fc2a672",
+    "macos-final-p1.log": "8688ea2a82b0fde7330b28f942c7f940a6e29be8593094c3458fe236c9d71cf6",
+    "linux-final-p1.log": "b58301891c679d4015cbb66995c6c3842d6e378d1c62ae273a38a04f8fdd8157"
+  }
+}

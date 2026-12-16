@@ -14,12 +14,16 @@ The fixture gives two miners 10,000 and 20,000 atoms and exactly one mature pool
 | Corrupt payout | Missing/invalid raw bytes, wrong txid/status/total, duplicate transaction, damaged signature and wrong signing network despite unchanged txid |
 | Migration and ownership | Valid legacy ledger upgrade, wrong network rejection, exclusive writer lock and lock release |
 
-## Results before Linux qualification
+## Results
 
 - macOS full node suite: 53 tests passed before the final network/signature-validation addition.
 - macOS final P1 suite: 8 tests passed (7 scenarios plus the subprocess entry test); the two witness/network corruption cases are included in the existing corruption test.
 - `git diff --check`: passed.
 
-The final source SHA and Linux results will be added after running the clean committed source. This document does not claim Linux, Windows, physical power-loss, deep reorganization or mainnet acceptance in advance. No live node binary was replaced.
+- Linux aarch64, Rust 1.87.0: final P1 suite **8 passed**, existing pool shares/blocks/payouts integration **1 passed**. Exit 0.
+- Clean source: `34087cd98062f2c2a46e367068321a8eaad8a1bc`. Read-only archive copied into a temporary container; 2 CPUs, 1,536 MiB RAM. Image digest and log checksums: [manifest.json](manifest.json).
+- Logs: [macOS full suite before final signature checks](macos-full-before-signature-check.log), [macOS final P1](macos-final-p1.log), [Linux final P1 and pool integration](linux-final-p1.log). Local checkout paths are replaced with `<checkout>`.
+
+Windows execution, physical power-loss, deep reorganization and mainnet acceptance remain open. No live node binary was replaced. This is self-review plus automated qualification, not an independent financial audit. The temporary Linux container was removed on completion.
 
 See [recovery and limitations](../../POOL_ACCOUNTING_RECOVERY.md).
