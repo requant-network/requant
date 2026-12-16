@@ -29,7 +29,7 @@ The checksum detects accidental corruption, not an attacker able to rewrite both
 
 ## Confirmation and reorganization policy
 
-Starting a pool requires an explicit positive `--pool-payout-confirmations BLOCKS` value (or `PoolConfig.payout_confirmations` for embedders). There is deliberately no implicit operational default until the owner selects the release threshold. Regtest tests use 1 and 3. This is a node/pool policy, not a consensus change, finality guarantee or the block-reward maturity setting. Nodes without a pool need no new argument.
+The owner approved **10 active-chain confirmations** on 2026-12-16. The CLI defaults to 10 (`DEFAULT_PAYOUT_CONFIRMATIONS`); a positive `--pool-payout-confirmations BLOCKS` overrides it. Embedders still supply `PoolConfig.payout_confirmations` explicitly. Regtest covers the approved threshold as well as shorter 1/3-block fixtures used for reorganization tests. This is a node/pool policy, not a consensus change, finality guarantee or the block-reward maturity setting. Production configuration and binaries must be updated only through the signed-release qualification gate.
 
 | Status | Meaning | Automatic action |
 |---|---|---|

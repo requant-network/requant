@@ -4,6 +4,7 @@
 //! which the pool submits. Rewards are split PPLNS over the last shares, credited when the block matures,
 //! and paid out automatically in transactions with many outputs. State survives restarts (`pool.json`).
 
+use crate::mempool::{DUST_OUTPUT, MAX_TX_BYTES};
 use crate::node::{now, Shared, State};
 use crate::rpc::{hex, serve_with, unhex, Handler};
 use ed25519_dalek::SigningKey;
@@ -23,6 +24,11 @@ use std::time::Duration;
 mod ledger;
 
 const DEFAULT_WORKER: &str = "default";
+/// Owner-approved confirmation depth; this is pool policy, not consensus finality.
+pub const DEFAULT_PAYOUT_CONFIRMATIONS: u64 = 10;
+/// Bound batches below the node's 100 kB relay limit, including 201 outputs.
+const MAX_PAYOUT_INPUTS: usize = 600;
+const MAX_PAYOUT_RECIPIENTS: usize = 200;
 
 /// A device name from the 7th `submitwork` parameter: letters, digits, `.`, `_`, `-`, at most 32.
 fn worker_name(v: Option<&Value>) -> String {
@@ -219,6 +225,10 @@ impl Pool {
             p.save();
         }
         p
+    }
+
+    fn min_payout(&self) -> u64 {
+        self.cfg.min_payout.max(DUST_OUTPUT)
     }
 
     fn refused(&self, ip: &IpAddr) -> bool {
@@ -750,15 +760,15 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
         })
         .collect();
     let mut due: Vec<(Hash, u64)> =
-        pool.balances.iter().filter(|(_, a)| **a >= pool.cfg.min_payout).map(|(m, a)| (*m, *a)).collect();
+        pool.balances.iter().filter(|(_, a)| **a >= pool.min_payout()).map(|(m, a)| (*m, *a)).collect();
     if due.is_empty() {
         return false;
     }
     due.sort_by_key(|d| std::cmp::Reverse(d.1));
-    due.truncate(200);
+    due.truncate(MAX_PAYOUT_RECIPIENTS);
     let next = st.chain.height() + 1;
     let maturity = st.chain.net.maturity;
-    let coins: Vec<_> = st
+    let mut coins: Vec<_> = st
         .chain
         .coins_of(&pool.owner)
         .into_iter()
@@ -766,6 +776,8 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
             (!c.coinbase || next - c.height >= maturity) && !st.mempool.is_spent(op) && !reserved.contains(op)
         })
         .collect();
+    coins.sort_by_key(|c| std::cmp::Reverse(c.1.output.value));
+    coins.truncate(MAX_PAYOUT_INPUTS);
     let available: u64 = coins.iter().map(|(_, c)| c.output.value).sum();
     let mut outputs = Vec::new();
     let mut total = 0u64;
@@ -785,8 +797,6 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
         return false;
     }
     // spend just enough coins, largest first
-    let mut coins = coins;
-    coins.sort_by_key(|c| std::cmp::Reverse(c.1.output.value));
     let (mut inputs, mut gathered) = (Vec::new(), 0u64);
     for (op, c) in coins {
         if gathered >= total + fee_of(inputs.len() + 1, outputs.len() + 1) {
@@ -800,12 +810,18 @@ fn payout(st: &mut State, pool: &mut Pool) -> bool {
         return false;
     }
     let paid = outputs.clone();
-    if gathered > total + fee {
-        outputs.push(Output { value: gathered - total - fee, pkh: pool.owner });
+    let change = gathered - total - fee;
+    if change >= DUST_OUTPUT {
+        outputs.push(Output { value: change, pkh: pool.owner });
     }
+    // Otherwise at most 999 atoms of POOL change join the fee; miner payments stay exact.
     let keys: Vec<&SigningKey> = inputs.iter().map(|_| &pool.key).collect();
     let mut tx = Tx::Transfer { inputs, outputs };
     tx.sign(&st.chain.net.chain_id, &keys);
+    if tx.encode().len() > MAX_TX_BYTES {
+        eprintln!("pool: payout exceeds relay size limit; no balances debited");
+        return false;
+    }
     let txid = tx.txid();
     for o in &paid {
         *pool.balances.get_mut(&o.pkh).expect("selected balance") -= o.value;
@@ -997,8 +1013,9 @@ pub fn stats(st: &State) -> Option<Value> {
         "address": address(net, &pool.owner),
         "fee_percent": pool.cfg.fee_bp as f64 / 100.0,
         "share_bits": pool.cfg.share_bits,
-        "min_payout": format_amount(pool.cfg.min_payout),
-        "min_payout_atoms": pool.cfg.min_payout,
+        "min_payout": format_amount(pool.min_payout()),
+        "min_payout_atoms": pool.min_payout(),
+        "configured_min_payout_atoms": pool.cfg.min_payout,
         "payout_every_s": pool.cfg.payout_every,
         "payout_confirmations_required": pool.cfg.payout_confirmations,
         "blocks_total": good.len(),
@@ -1082,7 +1099,8 @@ pub fn miner_stats(st: &State, owner: &Hash) -> Option<Value> {
         "balance": pool.balances.get(owner).copied().unwrap_or(0),
         "immature": immature_by_miner(pool).get(owner).copied().unwrap_or(0),
         "paid": pool.miners.get(owner).map(|s| s.paid).unwrap_or(0),
-        "min_payout_atoms": pool.cfg.min_payout,
+        "min_payout_atoms": pool.min_payout(),
+        "configured_min_payout_atoms": pool.cfg.min_payout,
         "payout_every_s": pool.cfg.payout_every,
         "payout_confirmations_required": pool.cfg.payout_confirmations,
         "blocks_found": pool.found.iter().filter(|f| f.finder == *owner && f.status != "orphaned").count(),
@@ -1134,3 +1152,7 @@ mod durability_tests;
 #[cfg(test)]
 #[path = "pool_reorg_tests.rs"]
 mod reorg_tests;
+
+#[cfg(test)]
+#[path = "pool_dust_tests.rs"]
+mod dust_tests;
