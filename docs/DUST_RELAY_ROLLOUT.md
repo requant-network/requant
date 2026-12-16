@@ -15,3 +15,12 @@ This is relay/mining policy, not consensus. A valid block containing a smaller o
 5. To roll back relay policy, remove the flag and restart the node. Consensus and confirmed history are unchanged; the pool may need transactions resubmitted.
 
 The source wallet already had the modern payment-plan change threshold, but its legacy `build_transfer` still produced small change. This PR fixes that path too and adds the missing import-cost bounds (131072 KiB memory, six passes, four lanes) before Argon2 allocation. Tests cover both planners and boundary values. The related `requant-wallet`/extension changes must be released before enabling the node flag.
+
+
+## P3 payout and transaction limits (2026-12-16)
+
+- Pool payouts preserve the exact credited recipient amount. Effective minimum payout is `max(configured_min_payout, 1000)` atoms. Smaller credits remain owed until they reach this threshold; they are never donated to fees. `poolstats` and `minerstats` expose the effective `min_payout_atoms` and the original `configured_min_payout_atoms`.
+- Pool change of 1–999 atoms joins the pool transaction fee. Change of 1000 or more creates a change output. The existing base fee formula remains `1000 + 200 * (inputs + recipients + 1)` atoms; discarded change adds at most 999 atoms. Miner recipient amounts are not reduced.
+- A payout uses at most the largest 600 eligible inputs and at most 200 recipients. The serialized transaction is checked against the node's 100,000-byte limit before any durable debit. Debt that cannot be covered within the batch remains in the ledger. An operator may need a separately reviewed consolidation for a fragmented pool wallet; this change does not add automatic consolidation or split one miner's debt into partial payments.
+- CLI and portable legacy builders now cap inputs at 600, matching the modern builder. Modern multi-recipient plans check total encoded size before signing. Native wallet and extension selection also refuse more than 600 inputs before review/signing. Amount overflow is rejected.
+- These are builder/relay safeguards, not new consensus rules. The optional dust filter stays disabled. Source-level and private-regtest checks do not replace installation, GUI/offline workflow and release checks in the rollout gate above.

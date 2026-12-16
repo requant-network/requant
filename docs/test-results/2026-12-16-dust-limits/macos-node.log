@@ -1,0 +1,137 @@
+   Compiling requant-node v0.18.4 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.33s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-82ef86131d2ca4ae)
+
+running 35 tests
+test node::storage_failure_tests::storage_failure_child ... ok
+test node::tests::inbound_limits_count_networks ... ok
+test node::tests::misbehaviour_points ... ok
+test explorer::faucet_proxy_tests::forwarded_identity_requires_an_exact_trusted_peer ... ok
+test explorer::tests::dates_and_units ... ok
+test node::tests::newer_peers_and_solicited_messages ... ok
+test msg::compat::hello_tolerates_extensions ... ok
+test pool::durability_tests::crash_child ... ok
+test msg::tests::roundtrip_and_rejections ... ok
+test addrbook::tests::routing_backoff_and_persistence ... ok
+test node::tests::bans_last_only_within_one_version ... ok
+test pool::durability_tests::a_second_writer_cannot_reset_accounting ... ok
+test pool::durability_tests::malformed_ledgers_pause_and_are_preserved ... ok
+test epochs::tests::weights_file_checks_like_memory_and_is_rebuilt_when_damaged ... ok
+test pool::durability_tests::pending_inputs_stay_reserved_without_mempool ... ok
+test pool::durability_tests::corrupted_signed_outboxes_are_not_replayed ... ok
+test pool::dust_tests::approved_default_depth_requires_ten_active_chain_confirmations ... ok
+test pool::reorg_tests::chained_payouts_wait_for_the_same_parent_after_reorg ... ok
+test pool::dust_tests::payout_batches_respect_the_relay_size_limit_and_preserve_unpaid_debt ... ok
+test pool::reorg_tests::crash_after_reorg_before_ledger_reconciliation_replays_once ... ok
+test node::storage_failure_tests::sync_failure_stops_and_recovers ... ok
+test node::storage_failure_tests::write_failure_stops_and_recovers ... ok
+test release::tests::a_failing_update_is_rolled_back_after_three_starts ... ok
+test release::tests::manifests_verify_and_roundtrip ... ok
+test store::tests::bodies_read_back_by_id ... ok
+test store::tests::records_survive_reopen_and_torn_tail_is_cut ... ok
+test pool::reorg_tests::conflicting_branch_holds_debt_and_old_payment_can_return ... ok
+test pool::reorg_tests::legacy_confirmed_recovers_bytes_but_missing_or_returned_requires_reconciliation ... ok
+test pool::reorg_tests::missing_funding_block_does_not_refund_and_resumes_when_it_returns ... ok
+test pool::reorg_tests::stale_index_and_zero_confirmation_policy_cannot_authorize_payment ... ok
+test pool::durability_tests::reconciliation_crash_keeps_debit_for_confirmed_or_held ... ok
+test pool::reorg_tests::shallow_and_confirmed_reorg_replay_exact_payment_after_restart ... ok
+test pool::dust_tests::exact_payout_change_fee_and_small_credit_boundaries ... ok
+test pool::durability_tests::write_failures_pause_before_relay_and_recover ... ok
+test pool::durability_tests::crash_boundaries_keep_one_payment ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.97s
+
+     Running unittests src/main.rs (target/debug/deps/requantd-68f92cac4f6d878f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (target/debug/deps/api-f41c3f31faa9713f)
+
+running 1 test
+test public_api ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/epoch_files.rs (target/debug/deps/epoch_files-104ac9590fbba78f)
+
+running 1 test
+test epochs_change_with_weights_in_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.56s
+
+     Running tests/faucet.rs (target/debug/deps/faucet-92a38dee281d898f)
+
+running 1 test
+test faucet_sends_once_a_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/fuzz_msg.rs (target/debug/deps/fuzz_msg-b6a4381ab80179ed)
+
+running 1 test
+test message_decoder_never_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mempool.rs (target/debug/deps/mempool-0b951489cb497a32)
+
+running 10 tests
+test dust_policy_is_opt_in_and_packages_cannot_bypass_it ... ok
+test replace_by_fee_rules ... ok
+test dust_in_a_valid_block_is_still_consensus_valid_and_can_be_spent ... ok
+test a_parent_nothing_pays_for_leaves_the_pool ... ok
+test blocks_take_the_best_package_child_pays_for_parent ... ok
+test package_relay_a_child_pays_for_a_parent_below_the_minimum ... ok
+test fee_estimate_follows_the_queue ... ok
+test time_locked_transactions_wait_outside_the_pool ... ok
+test minimum_fee_eviction_by_rate_and_descendants ... ok
+test a_well_paying_child_protects_its_parent_from_eviction ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/pool.rs (target/debug/deps/pool-240e92a266fd8738)
+
+running 1 test
+test pool_shares_blocks_and_payouts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.93s
+
+     Running tests/rpc.rs (target/debug/deps/rpc-9f23b0c34ab277dc)
+
+running 2 tests
+test an_rpc_open_to_other_machines_needs_a_token ... ok
+test rpc_formats_methods_long_poll_and_cookie ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/snapshot.rs (target/debug/deps/snapshot-21098a05cba82e37)
+
+running 1 test
+test restart_from_snapshot_replays_only_the_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+
+     Running tests/two_nodes.rs (target/debug/deps/two_nodes-4fdbef679c603e79)
+
+running 10 tests
+test getwork_submitwork_roundtrip ... ok
+test junk_body_does_not_kill_a_valid_header ... ok
+test orphan_pool_is_bounded ... ok
+test signed_releases_spread_and_persist ... ok
+test pqc_native_relay::snova_mixed_block_relay ... ok
+test pqc_native_relay::pqc_mixed_block_relay ... ok
+test discovery_history_and_unconfirmed_change ... ok
+test packages_relay_and_survive_a_restart ... ok
+test sync_relay_mine_and_restart ... ok
+test headers_first_sync_from_two_peers ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.46s
+
+   Doc-tests requant_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -39,6 +39,8 @@ pub const MAX_ESTIMATED_FEE_RATE: u64 = 100;
 pub const MIN_FEE: u64 = 1000;
 /// Inputs per transaction (a node accepts transactions up to 100 kB; an input takes 132 bytes).
 pub const MAX_INPUTS: usize = 600;
+/// Relay limit, including every input, recipient and change output.
+pub const MAX_TRANSFER_BYTES: usize = 100_000;
 
 /// Serialized size of a transfer with `inputs` inputs and `outputs` outputs (varints counted at 3 bytes).
 pub fn transfer_size(inputs: usize, outputs: usize) -> u64 {
@@ -124,11 +126,17 @@ fn plan_payment_with_fee(
     let mut outputs: Vec<Output> = payments.iter().map(|(to, v)| Output { value: *v, pkh: *to }).collect();
     let change = total - pay - fee;
     // change worth less than spending it later is not made: it goes to the fee (and adds no coin to the set)
-    if change >= DUST_CHANGE {
+    let actual_fee = if change >= DUST_CHANGE {
         outputs.push(Output { value: change, pkh: change_to });
-        return Ok((unsigned(&chosen, outputs), chosen, fee));
+        fee
+    } else {
+        total - pay
+    };
+    let tx = unsigned(&chosen, outputs);
+    if tx.encode().len() > MAX_TRANSFER_BYTES {
+        return Err("transaction exceeds the relay size limit; split the recipients into smaller batches".into());
     }
-    Ok((unsigned(&chosen, outputs), chosen, total - pay))
+    Ok((tx, chosen, actual_fee))
 }
 
 /// [`plan_payment`] from one key, change back to it, signed. Returns the transaction and its fee.
@@ -191,10 +199,10 @@ pub fn build_transfer(
     sorted.sort_by_key(|c| std::cmp::Reverse(c.value));
     let (mut chosen, mut total) = (Vec::new(), 0u64);
     for c in sorted {
-        if total >= need {
+        if total >= need || chosen.len() == MAX_INPUTS {
             break;
         }
-        total += c.value;
+        total = total.checked_add(c.value).ok_or("coin total too large")?;
         chosen.push(c);
     }
     if total < need {
@@ -470,5 +478,39 @@ mod import_and_dust_limits {
             assert_eq!(legacy.outputs().len(), tx.outputs().len());
             assert_eq!(input - legacy.outputs().iter().map(|o| o.value).sum::<u64>(), paid);
         }
+    }
+}
+
+#[cfg(test)]
+mod legacy_input_limits {
+    use super::*;
+
+    #[test]
+    fn legacy_builder_respects_the_relay_size_budget() {
+        let key = SigningKey::from_bytes(&[7; 32]);
+        let coins: Vec<_> = (0..601)
+            .map(|vout| Spendable { op: OutPoint { txid: [1; 32], vout }, value: 1000, owner: owner_of(&key) })
+            .collect();
+        let tx = build_transfer(&Network::regtest(), &key, &coins, &[9; 32], 500_000, 100_000).unwrap();
+        let Tx::Transfer { inputs, outputs } = &tx else { unreachable!() };
+        assert_eq!(inputs.len(), 600);
+        assert_eq!(outputs[0].value, 500_000);
+        assert!(tx.encode().len() <= 100_000);
+        assert!(build_transfer(&Network::regtest(), &key, &coins, &[9; 32], 501_000, 100_000).is_err());
+    }
+}
+
+#[cfg(test)]
+mod payment_batch_limits {
+    use super::*;
+
+    #[test]
+    fn recipient_batch_size_is_checked_before_signing() {
+        let coin = Spendable { op: OutPoint { txid: [1; 32], vout: 0 }, value: 10_000_000, owner: [7; 32] };
+        let (small, _, _) = plan_payment(&[coin], &vec![([9; 32], 1000); 200], 1, coin.owner).unwrap();
+        assert!(small.encode().len() <= MAX_TRANSFER_BYTES);
+        assert!(plan_payment(&[coin], &vec![([9; 32], 1000); 3000], 1, coin.owner)
+            .unwrap_err()
+            .contains("relay size limit"));
     }
 }
