@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-16",
+  "base_commit": "20a25d11a0cf6ab4672c59b6bd985343ec102123",
+  "platform": "macOS arm64",
+  "rust": "1.90.0",
+  "command": "CARGO_BUILD_JOBS=2 cargo test --locked -p requant-consensus",
+  "passed": 68,
+  "failed": 0,
+  "ignored": 2,
+  "production_code_changed": false,
+  "public_deployment": false,
+  "sha256": {
+    "crates/consensus/tests/chain.rs": "eca6f29f0dba0ec9dd94f52e5744721b6f37f08c42a181e69c0712154c0980f8",
+    "crates/consensus/tests/emission.rs": "6e71d51a78a9f8477b2680efdd289e4f05de58261118cf558d1ed1e84f5b37ea",
+    "docs/EMISSION_FUND_READINESS.md": "6d90caae6df87e3cc754f780ca98027a5129f0a3b564c77d54b8594e75d85da4",
+    "docs/test-results/2026-12-16-emission-fund/README.md": "09e46b94b19764d642417d6dee6e97826e0738d0f056096a234c55f3ce684bda",
+    "docs/test-results/2026-12-16-emission-fund/macos-consensus.log": "e11d2363e795e5f616aa7905f65d87ab87eec6ce7f0ddba9bcc614887a9bb520",
+    "docs/test-results/2026-12-16-emission-fund/projection.json": "a71a31ddfe63e04de67e5005f045c4bc01058c663ac5ccf2556ec61c6a73d663",
+    "docs/test-results/2026-12-16-emission-fund/projection.py": "982a325f01a000ae6e2738194867b9797bfdfb7ad70be720f45edd184a8a8d74"
+  }
+}

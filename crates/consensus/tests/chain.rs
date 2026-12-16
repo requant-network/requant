@@ -610,3 +610,147 @@ fn a_restored_snapshot_equals_the_chain_and_keeps_working() {
     other[0] ^= 1;
     assert!(Chain::restore(Network::regtest(), 1, &other).is_err());
 }
+
+#[test]
+fn fund_boundary_rejects_underpayment_and_preserves_miner_fees() {
+    let mut chain = Chain::new(Network::regtest(), 1);
+    let miner = key(1);
+    let recipient = addr(&key(2));
+    let mut blocks = Vec::new();
+    for _ in 1..chain.net.dev_fund_last {
+        blocks.push(extend(&mut chain, &addr(&miner), vec![]));
+    }
+    let fund = chain.net.dev_fund;
+    let last = chain.net.dev_fund_last;
+    let tx = spend(&chain, &miner, OutPoint { txid: blocks[0].txs[0].txid(), vout: 0 }, &recipient, 1000);
+    let mut good = chain.template(&addr(&miner), vec![tx], time_of(&chain, last));
+    let subsidy = reward(chain.issued());
+    let due = subsidy * 6 / 100;
+    assert_eq!(good.txs[0].outputs()[0].value, subsidy - due + 1000);
+    assert_eq!(good.txs[0].outputs()[1], Output { value: due, pkh: fund });
+    let before = (chain.tip(), chain.issued(), chain.utxo_audit());
+    // Keep the coinbase total unchanged: the rejection must be about the fund.
+    for wrong_owner in [false, true] {
+        let mut bad = good.clone();
+        if let Tx::Coinbase { outputs, .. } = &mut bad.txs[0] {
+            if wrong_owner {
+                outputs[1].pkh = recipient;
+            } else {
+                outputs[1].value -= 1;
+                outputs[0].value += 1;
+            }
+        }
+        bad.header.tx_root = tx_root(&bad.txs);
+        let bad = seal(&mut chain, bad);
+        assert_eq!(chain.accept(bad, NOW), Err(Error::Invalid("coinbase misses the development fund share")));
+        assert_eq!((chain.tip(), chain.issued(), chain.utxo_audit()), before);
+    }
+    // The rule is a minimum summed across outputs, not a required output position.
+    if let Tx::Coinbase { outputs, .. } = &mut good.txs[0] {
+        outputs[1].value -= 1;
+        outputs.push(Output { value: 1, pkh: fund });
+        outputs.swap(0, 1);
+    }
+    good.header.tx_root = tx_root(&good.txs);
+    let good = seal(&mut chain, good);
+    assert_eq!(chain.accept(good, NOW), Ok(Accepted::NewTip));
+    assert_eq!(chain.utxo_audit().0, chain.issued(), "fees redistribute existing coins");
+
+    let tx = spend(&chain, &miner, OutPoint { txid: blocks[1].txs[0].txid(), vout: 0 }, &recipient, 1000);
+    let subsidy = reward(chain.issued());
+    let b = extend(&mut chain, &addr(&miner), vec![tx]);
+    assert_eq!(b.header.height, last + 1);
+    assert_eq!(b.txs[0].outputs(), &[Output { value: subsidy + 1000, pkh: addr(&miner) }]);
+    assert_eq!(chain.utxo_audit().0, chain.issued());
+    // After sunset a voluntary payment is still valid, within the subsidy limit.
+    let b = extend(&mut chain, &fund, vec![]);
+    assert_eq!(b.txs[0].outputs().len(), 1);
+    assert_eq!(b.txs[0].outputs()[0].pkh, fund);
+}
+
+#[test]
+fn fund_coinbase_has_the_same_maturity_as_miner_coinbase() {
+    let mut chain = Chain::new(Network::regtest(), 1);
+    let miner = addr(&key(1));
+    let b = extend(&mut chain, &miner, vec![]);
+    let op = OutPoint { txid: b.txs[0].txid(), vout: 1 };
+    let fund_key = requant_consensus::params::regtest_dev_key();
+    let tx = spend(&chain, &fund_key, op, &miner, 1000);
+    let tip = chain.tip();
+    let b = block_on(&mut chain, &tip, &miner, vec![tx.clone()]);
+    assert_eq!(chain.accept(b, NOW), Err(Error::Invalid("immature coinbase spend")));
+    assert!(chain.coin(&op).is_some());
+    extend(&mut chain, &miner, vec![]);
+    extend(&mut chain, &miner, vec![tx]);
+    assert!(chain.coin(&op).is_none());
+    assert_eq!(chain.utxo_audit().0, chain.issued());
+}
+
+#[test]
+fn fund_sunset_reorg_snapshot_and_replay_agree() {
+    let net = Network::regtest();
+    let mut chain = Chain::new(net.clone(), 1);
+    let miner = addr(&key(1));
+    let alternate = addr(&key(2));
+    let recipient = addr(&key(3));
+    let mut arrival_order = Vec::new();
+    for _ in 0..6 {
+        arrival_order.push(extend(&mut chain, &miner, vec![]));
+    }
+    let fork = chain.tip();
+    let fund_op = OutPoint { txid: arrival_order[5].txs[0].txid(), vout: 1 };
+    let original_coin = chain.coin(&fund_op).unwrap();
+    for _ in 7..=9 {
+        arrival_order.push(extend(&mut chain, &miner, vec![]));
+    }
+    let old_fund_op = OutPoint { txid: arrival_order[7].txs[0].txid(), vout: 1 };
+    let fund_key = requant_consensus::params::regtest_dev_key();
+    let tx = spend(&chain, &fund_key, fund_op, &recipient, 1000);
+    arrival_order.push(extend(&mut chain, &miner, vec![tx]));
+    assert!(chain.coin(&fund_op).is_none());
+    assert_eq!(chain.coins_of(&recipient).len(), 1);
+    let mut parent = fork;
+    for h in 7..=11 {
+        let b = block_on(&mut chain, &parent, &alternate, vec![]);
+        assert_eq!(b.txs[0].outputs().len(), if h <= 8 { 2 } else { 1 });
+        parent = b.id(&net);
+        let expected = if h < 11 { Accepted::SideChain } else { Accepted::Reorg { disconnected: 4 } };
+        assert_eq!(chain.accept(b.clone(), NOW), Ok(expected));
+        arrival_order.push(b);
+    }
+    assert_eq!(chain.coin(&fund_op), Some(original_coin));
+    assert!(chain.coin(&old_fund_op).is_none());
+    assert!(chain.coins_of(&recipient).is_empty());
+    assert_eq!(chain.coins_of(&net.dev_fund).len(), 8);
+    assert_eq!(chain.utxo_audit().0, chain.issued());
+    let restored = Chain::restore(net.clone(), 1, &chain.snapshot()).unwrap();
+    let mut replayed = Chain::new(net, 1);
+    for b in arrival_order {
+        replayed.accept(b, NOW).unwrap();
+    }
+    for other in [&restored, &replayed] {
+        assert_eq!(
+            (other.tip(), other.issued(), other.utxo_audit()),
+            (chain.tip(), chain.issued(), chain.utxo_audit())
+        );
+        assert_eq!(other.coins_of(&chain.net.dev_fund), chain.coins_of(&chain.net.dev_fund));
+    }
+}
+
+#[test]
+fn unclaimed_subsidy_does_not_inflate_the_next_reward() {
+    let mut chain = Chain::new(Network::regtest(), 1);
+    let miner = addr(&key(1));
+    let mut b = chain.template(&miner, vec![], time_of(&chain, 1));
+    if let Tx::Coinbase { outputs, .. } = &mut b.txs[0] {
+        outputs[0].value -= 1;
+    }
+    b.header.tx_root = tx_root(&b.txs);
+    let b = seal(&mut chain, b);
+    chain.accept(b, NOW).unwrap();
+    assert_eq!(chain.issued(), 400_000_000);
+    assert_eq!(chain.utxo_audit().0, 399_999_999);
+    let b = extend(&mut chain, &miner, vec![]);
+    assert_eq!(b.txs[0].outputs().iter().map(|o| o.value).sum::<u64>(), 399_999_904);
+    assert_eq!(chain.issued() - chain.utxo_audit().0, 1);
+}

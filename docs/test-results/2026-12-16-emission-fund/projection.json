@@ -1,0 +1,37 @@
+[
+  {
+    "height": 1,
+    "subsidy_atoms": 400000000,
+    "required_fund_atoms": 24000000,
+    "issued_atoms": 400000000,
+    "cumulative_required_fund_atoms": 24000000
+  },
+  {
+    "height": 2,
+    "subsidy_atoms": 399999904,
+    "required_fund_atoms": 23999994,
+    "issued_atoms": 799999904,
+    "cumulative_required_fund_atoms": 47999994
+  },
+  {
+    "height": 2097151,
+    "subsidy_atoms": 242612365,
+    "required_fund_atoms": 14556741,
+    "issued_atoms": 660131828354005,
+    "cumulative_required_fund_atoms": 39607908673485
+  },
+  {
+    "height": 2097152,
+    "subsidy_atoms": 242612307,
+    "required_fund_atoms": 14556738,
+    "issued_atoms": 660132070966312,
+    "cumulative_required_fund_atoms": 39607923230223
+  },
+  {
+    "height": 2097153,
+    "subsidy_atoms": 242612249,
+    "required_fund_atoms": 0,
+    "issued_atoms": 660132313578561,
+    "cumulative_required_fund_atoms": 39607923230223
+  }
+]
