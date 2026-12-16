@@ -1,0 +1,11 @@
+   Compiling requant-node v0.18.4 (<WORKTREE>/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.89s
+     Running unittests src/lib.rs (target/debug/deps/requant_node-a7eb7579af684805)
+
+running 3 tests
+test explorer::tests::dates_and_units ... ok
+test explorer::faucet_proxy_tests::forwarded_identity_requires_an_exact_trusted_peer ... ok
+test explorer::tests::network_identity_and_navigation_follow_the_profile ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.00s
+
