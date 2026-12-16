@@ -1,0 +1,264 @@
+   Compiling requant-consensus v0.1.0 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/consensus)
+   Compiling requant-node v0.18.4 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/node)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.58s
+     Running unittests src/lib.rs (target/debug/deps/requant_consensus-71a4342aafed020d)
+
+running 28 tests
+test codec::tests::varint_roundtrip_and_canonical ... ok
+test address::tests::amounts ... ok
+test block::tests::merkle_shapes ... ok
+test chain::utxo_tests::the_owner_index_follows_every_change ... ok
+test address::tests::bip350_vectors ... ok
+test pow::tests::a_stall_of_any_length_counts_one_half_life ... ok
+test block::tests::genesis_roundtrip_and_standalone ... ok
+test params::tests::networks_are_consistent ... ok
+test block::tests::standalone_rejections ... ok
+test pow::tests::never_easier_than_genesis_after_the_switch ... ok
+test pow::tests::clamps ... ok
+test address::tests::addresses ... ok
+test snova::tests::snova_block_signature_timing ... ignored, near-limit block signature benchmark
+test pow::tests::relative_rule_steps_from_the_parent ... ok
+test pow::tests::on_schedule_keeps_the_target ... ok
+test pow::tests::one_half_life_doubles_or_halves ... ok
+test u256::tests::bytes_roundtrip_and_order ... ok
+test u256::tests::division_and_work ... ok
+test tx::tests::shape_rules ... ok
+test tx::tests::roundtrip_and_hashes ... ok
+test u256::tests::mul_shift ... ok
+test tx::tests::signatures_bind_chain_and_content ... ok
+test pow::tests::fractional_steps_follow_the_bch_polynomial ... ok
+test snova::tests::snova_backends_agree ... ok
+test pow::tests::emission_schedule ... ok
+test pow::tests::a_returning_miner_does_not_flood_the_chain ... ok
+test snova::tests::snova_parallel_block_checks_inputs_in_a_single_transfer ... ok
+test snova::tests::snova_parallel_block_signature_checks_match_serial_results ... ok
+
+test result: ok. 27 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running tests/chain.rs (target/debug/deps/chain-d22daa99e94ca935)
+
+running 17 tests
+test cheap_checks_come_first ... ok
+test mine_and_spend ... ok
+test double_spend_and_wrong_key ... ok
+test issuance_matches_the_formula ... ok
+test rejections ... ok
+test development_fund_share_and_sunset ... ok
+test reorg_limit_waits_for_min_chain_work ... ok
+test a_restored_snapshot_equals_the_chain_and_keeps_working ... ok
+test reorg_to_more_work_and_back_on_invalid ... ok
+test reorg_limit_refuses_deep_forks ... ok
+test epochs_change_the_weights ... ok
+test undo_restores_exactly_after_reorg_and_failed_connect ... ok
+test trusted_replay_locator_and_spend_checks ... ok
+test supply_audit_and_utxo_hash ... ok
+test old_bodies_leave_memory_and_a_deep_reorg_reads_them_back ... ok
+test upcoming_epochs_are_announced_after_the_anchor ... ok
+test headers_first ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/conditions.rs (target/debug/deps/conditions-86c7d0940f50fcf2)
+
+running 6 tests
+test encodings_are_canonical_and_txids_exclude_signatures ... ok
+test one_way_payment_channel ... ok
+test two_of_two_needs_both_keys_in_order ... ok
+test relative_lock_counts_from_the_coins_block ... ok
+test kind_2_waits_for_the_activation_height ... ok
+test htlc_claim_with_the_preimage_refund_after_the_timeout ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/contracts.rs (target/debug/deps/contracts-7720e7cedac0a945)
+
+running 5 tests
+test encodings_round_trip_and_flags_ride_in_the_unlock_byte ... ok
+test anyone_can_pay_lets_others_add_inputs_but_not_change_outputs ... ok
+test revocable_htlc_paths_and_their_delays ... ok
+test contracts_wait_for_their_activation_height ... ok
+test revocable_output_owner_waits_revoker_does_not ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/fuzz.rs (target/debug/deps/fuzz-ededc5b3c864b8b8)
+
+running 2 tests
+test mutated_blocks_are_refused_without_panicking ... ok
+test decoders_never_panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/pqc_vectors.rs (target/debug/deps/pqc_vectors-b81875ec7fb472d5)
+
+running 1 test
+test nist_ml_dsa_44 ... ignored, requires PQC_ACVP_TSV prepared from the pinned NIST files
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pqc_wallet.rs (target/debug/deps/pqc_wallet-c41389bcb064ff8b)
+
+running 3 tests
+test scheduled_snova_test_signature_is_rejected_before_activation ... ok
+test scheduled_test_signature_is_rejected_before_activation ... ok
+test restored_wallet_spends_after_legacy_migration ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/snapshot_activation.rs (target/debug/deps/snapshot_activation-6fabb42dd4ca6451)
+
+running 2 tests
+test legacy_snapshot_and_none_versus_zero_require_replay ... ok
+test snapshot_refuses_changed_activation_schedule ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/requant_node-a7eb7579af684805)
+
+running 35 tests
+test node::storage_failure_tests::storage_failure_child ... ok
+test node::tests::inbound_limits_count_networks ... ok
+test node::tests::misbehaviour_points ... ok
+test explorer::faucet_proxy_tests::forwarded_identity_requires_an_exact_trusted_peer ... ok
+test explorer::tests::dates_and_units ... ok
+test msg::compat::hello_tolerates_extensions ... ok
+test node::tests::newer_peers_and_solicited_messages ... ok
+test pool::durability_tests::crash_child ... ok
+test msg::tests::roundtrip_and_rejections ... ok
+test node::tests::bans_last_only_within_one_version ... ok
+test addrbook::tests::routing_backoff_and_persistence ... ok
+test pool::durability_tests::a_second_writer_cannot_reset_accounting ... ok
+test pool::durability_tests::malformed_ledgers_pause_and_are_preserved ... ok
+test epochs::tests::weights_file_checks_like_memory_and_is_rebuilt_when_damaged ... ok
+test pool::durability_tests::pending_inputs_stay_reserved_without_mempool ... ok
+test pool::durability_tests::corrupted_signed_outboxes_are_not_replayed ... ok
+test pool::dust_tests::approved_default_depth_requires_ten_active_chain_confirmations ... ok
+test pool::reorg_tests::chained_payouts_wait_for_the_same_parent_after_reorg ... ok
+test pool::dust_tests::payout_batches_respect_the_relay_size_limit_and_preserve_unpaid_debt ... ok
+test pool::reorg_tests::crash_after_reorg_before_ledger_reconciliation_replays_once ... ok
+test node::storage_failure_tests::sync_failure_stops_and_recovers ... ok
+test node::storage_failure_tests::write_failure_stops_and_recovers ... ok
+test release::tests::a_failing_update_is_rolled_back_after_three_starts ... ok
+test release::tests::manifests_verify_and_roundtrip ... ok
+test store::tests::bodies_read_back_by_id ... ok
+test store::tests::records_survive_reopen_and_torn_tail_is_cut ... ok
+test pool::reorg_tests::conflicting_branch_holds_debt_and_old_payment_can_return ... ok
+test pool::reorg_tests::legacy_confirmed_recovers_bytes_but_missing_or_returned_requires_reconciliation ... ok
+test pool::reorg_tests::stale_index_and_zero_confirmation_policy_cannot_authorize_payment ... ok
+test pool::reorg_tests::missing_funding_block_does_not_refund_and_resumes_when_it_returns ... ok
+test pool::durability_tests::reconciliation_crash_keeps_debit_for_confirmed_or_held ... ok
+test pool::reorg_tests::shallow_and_confirmed_reorg_replay_exact_payment_after_restart ... ok
+test pool::dust_tests::exact_payout_change_fee_and_small_credit_boundaries ... ok
+test pool::durability_tests::write_failures_pause_before_relay_and_recover ... ok
+test pool::durability_tests::crash_boundaries_keep_one_payment ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.20s
+
+     Running unittests src/main.rs (target/debug/deps/requantd-afdc0db84d56d134)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api.rs (target/debug/deps/api-791517ddb4c188da)
+
+running 1 test
+test public_api ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/epoch_files.rs (target/debug/deps/epoch_files-96884833c3b3d04c)
+
+running 1 test
+test epochs_change_with_weights_in_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.53s
+
+     Running tests/faucet.rs (target/debug/deps/faucet-4dbbb6d9590163f2)
+
+running 1 test
+test faucet_sends_once_a_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/fuzz_msg.rs (target/debug/deps/fuzz_msg-2828d5e2cb36f068)
+
+running 1 test
+test message_decoder_never_panics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mempool.rs (target/debug/deps/mempool-68d1375c6b646fc1)
+
+running 10 tests
+test dust_policy_is_opt_in_and_packages_cannot_bypass_it ... ok
+test replace_by_fee_rules ... ok
+test dust_in_a_valid_block_is_still_consensus_valid_and_can_be_spent ... ok
+test package_relay_a_child_pays_for_a_parent_below_the_minimum ... ok
+test fee_estimate_follows_the_queue ... ok
+test time_locked_transactions_wait_outside_the_pool ... ok
+test blocks_take_the_best_package_child_pays_for_parent ... ok
+test a_parent_nothing_pays_for_leaves_the_pool ... ok
+test minimum_fee_eviction_by_rate_and_descendants ... ok
+test a_well_paying_child_protects_its_parent_from_eviction ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/pool.rs (target/debug/deps/pool-526ee6811bbd5803)
+
+running 1 test
+test pool_shares_blocks_and_payouts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.95s
+
+     Running tests/rpc.rs (target/debug/deps/rpc-67ced2de5180fec8)
+
+running 2 tests
+test an_rpc_open_to_other_machines_needs_a_token ... ok
+test rpc_formats_methods_long_poll_and_cookie ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/signature_activation.rs (target/debug/deps/signature_activation-b40238da59b5c725)
+
+running 2 tests
+test snova_reorg_mempool_restart_and_rule_changes ... ok
+test ml_dsa_reorg_mempool_restart_and_rule_changes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.63s
+
+     Running tests/snapshot.rs (target/debug/deps/snapshot-080195e6d41ca6d0)
+
+running 1 test
+test restart_from_snapshot_replays_only_the_tail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s
+
+     Running tests/two_nodes.rs (target/debug/deps/two_nodes-7ff73030ba0310ad)
+
+running 10 tests
+test orphan_pool_is_bounded ... ok
+test junk_body_does_not_kill_a_valid_header ... ok
+test getwork_submitwork_roundtrip ... ok
+test signed_releases_spread_and_persist ... ok
+test pqc_native_relay::pqc_mixed_block_relay ... ok
+test pqc_native_relay::snova_mixed_block_relay ... ok
+test discovery_history_and_unconfirmed_change ... ok
+test packages_relay_and_survive_a_restart ... ok
+test sync_relay_mine_and_restart ... ok
+test headers_first_sync_from_two_peers ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.56s
+
+   Doc-tests requant_consensus
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests requant_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

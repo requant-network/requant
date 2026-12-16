@@ -1,0 +1,22 @@
+   Compiling requant-consensus v0.1.0 (/Users/artemiy/.codex/worktrees/requant-node-recovery/requant/crates/consensus)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.86s
+     Running tests/snapshot_activation.rs (target/debug/deps/snapshot_activation-6fabb42dd4ca6451)
+
+running 1 test
+test snapshot_refuses_changed_activation_schedule ... FAILED
+
+failures:
+
+---- snapshot_refuses_changed_activation_schedule stdout ----
+
+thread 'snapshot_refuses_changed_activation_schedule' panicked at crates/consensus/tests/snapshot_activation.rs:19:9:
+cached validation must not survive different transfer/signature activation rules
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    snapshot_refuses_changed_activation_schedule
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p requant-consensus --test snapshot_activation`
