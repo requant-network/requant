@@ -30,6 +30,7 @@ const ACCOUNT: u32 = 0;
 
 pub struct WalletFile {
     pub network: String,
+    coin_type: u32,
     seed: Option<String>,
     pub receive: Vec<Hash>,
     pub receive_issued: u32,
@@ -37,8 +38,8 @@ pub struct WalletFile {
     pub change_issued: u32,
 }
 
-fn owner_at(seed: &[u8; 64], chain: u32, index: u32) -> Hash {
-    pkh(&hd::key_at(seed, ACCOUNT, chain, index).verifying_key().to_bytes())
+fn owner_at(seed: &[u8; 64], coin_type: u32, chain: u32, index: u32) -> Hash {
+    pkh(&hd::key_at_coin(seed, coin_type, ACCOUNT, chain, index).verifying_key().to_bytes())
 }
 
 fn hashes(v: &Value, what: &str) -> Result<Vec<Hash>, String> {
@@ -67,6 +68,7 @@ impl WalletFile {
         };
         let mut w = WalletFile {
             network: net.name.to_string(),
+            coin_type: net.wallet_coin_type,
             seed: Some(seed),
             receive: vec![],
             receive_issued: 1,
@@ -83,12 +85,32 @@ impl WalletFile {
 
     pub fn parse(text: &str) -> Result<WalletFile, String> {
         let v: Value = serde_json::from_str(text).map_err(|e| format!("wallet file: {e}"))?;
+        let name = v["network"].as_str().ok_or("wallet file: network")?;
+        let net = Network::named(name).map_err(str::to_string)?;
+        Self::parse_for_network(&net, text)
+    }
+
+    /// Restore only the requested network and its fixed derivation path.
+    pub fn parse_for_network(net: &Network, text: &str) -> Result<WalletFile, String> {
+        let v: Value = serde_json::from_str(text).map_err(|e| format!("wallet file: {e}"))?;
+        if v["network"] != net.name {
+            return Err("wallet file: another network".into());
+        }
+        let coin_type = match v.get("coin_type") {
+            Some(v) => v.as_u64().and_then(|n| u32::try_from(n).ok()).ok_or("wallet file: coin type")?,
+            None if net.name != "main" && net.wallet_coin_type == 1 => 1,
+            None => return Err("wallet file: mainnet derivation path missing".into()),
+        };
+        if coin_type != net.wallet_coin_type {
+            return Err("wallet file: derivation path differs from network".into());
+        }
         if v["requant_wallet"] != 1 {
             return Err("wallet file: unknown format version".into());
         }
         let num = |k: &str| v[k].as_u64().and_then(|n| u32::try_from(n).ok()).ok_or(format!("wallet file: {k}"));
         let w = WalletFile {
-            network: v["network"].as_str().ok_or("wallet file: network")?.to_string(),
+            network: net.name.to_string(),
+            coin_type,
             seed: v["seed"].as_str().map(str::to_string),
             receive: hashes(&v["receive"], "receive")?,
             receive_issued: num("receive_issued")?,
@@ -106,6 +128,7 @@ impl WalletFile {
         let v = json!({
             "requant_wallet": 1,
             "network": self.network,
+            "coin_type": self.coin_type,
             "seed": self.seed,
             "receive_issued": self.receive_issued,
             "change_issued": self.change_issued,
@@ -171,10 +194,10 @@ impl WalletFile {
     /// Derive addresses until each chain has `LOOKAHEAD` beyond those handed out.
     pub fn top_up(&mut self, seed: &[u8; 64]) {
         while self.receive.len() < (self.receive_issued + LOOKAHEAD) as usize {
-            self.receive.push(owner_at(seed, hd::RECEIVE, self.receive.len() as u32));
+            self.receive.push(owner_at(seed, self.coin_type, hd::RECEIVE, self.receive.len() as u32));
         }
         while self.change.len() < (self.change_issued + LOOKAHEAD) as usize {
-            self.change.push(owner_at(seed, hd::CHANGE, self.change.len() as u32));
+            self.change.push(owner_at(seed, self.coin_type, hd::CHANGE, self.change.len() as u32));
         }
     }
 
@@ -204,7 +227,7 @@ impl WalletFile {
             loop {
                 let list = if chain == hd::RECEIVE { &mut self.receive } else { &mut self.change };
                 while list.len() < (index + LOOKAHEAD) as usize {
-                    list.push(owner_at(seed, chain, list.len() as u32));
+                    list.push(owner_at(seed, self.coin_type, chain, list.len() as u32));
                 }
                 let batch = &list[index as usize..(index + LOOKAHEAD) as usize];
                 let flags = used(batch)?;
@@ -238,7 +261,7 @@ impl WalletFile {
         let mut keys = HashMap::new();
         for (chain, list) in [(hd::RECEIVE, &self.receive), (hd::CHANGE, &self.change)] {
             for (i, owner) in list.iter().enumerate() {
-                let k = hd::key_at(seed, ACCOUNT, chain, i as u32);
+                let k = hd::key_at_coin(seed, self.coin_type, ACCOUNT, chain, i as u32);
                 if pkh(&k.verifying_key().to_bytes()) == *owner {
                     keys.insert(*owner, k);
                 }
@@ -310,6 +333,14 @@ impl Unsigned {
     /// Check the payment against the seed: every input spends an output of an included transaction that
     /// belongs to the key at its path, and every change output pays this wallet. Returns what it does.
     pub fn review(&self, seed: &[u8; 64]) -> Result<Review, String> {
+        let net = Network::named(&self.network).map_err(str::to_string)?;
+        self.review_for_network(&net, seed)
+    }
+
+    pub fn review_for_network(&self, net: &Network, seed: &[u8; 64]) -> Result<Review, String> {
+        if self.network != net.name {
+            return Err("unsigned payment: another network".into());
+        }
         let Tx::Transfer { inputs, outputs } = &self.tx else { return Err("not a transfer".into()) };
         if inputs.len() != self.paths.len() || inputs.is_empty() {
             return Err("one key path per input is needed".into());
@@ -319,7 +350,7 @@ impl Unsigned {
         for (k, (inp, &(chain, index))) in inputs.iter().zip(&self.paths).enumerate() {
             let t = prev.get(&inp.prev.txid).ok_or(format!("input {k}: the transaction it spends is not included"))?;
             let out = t.outputs().get(inp.prev.vout as usize).ok_or(format!("input {k}: no such output"))?;
-            if owner_at(seed, chain, index) != out.pkh {
+            if owner_at(seed, net.wallet_coin_type, chain, index) != out.pkh {
                 return Err(format!("input {k}: the coin does not belong to this wallet's key {chain}/{index}"));
             }
             spent = spent.checked_add(out.value).ok_or("amount overflow")?;
@@ -327,7 +358,7 @@ impl Unsigned {
         let mut is_change = vec![false; outputs.len()];
         for &(vout, chain, index) in &self.change {
             let o = outputs.get(vout as usize).ok_or("change output out of range")?;
-            if owner_at(seed, chain, index) != o.pkh {
+            if owner_at(seed, net.wallet_coin_type, chain, index) != o.pkh {
                 return Err(format!("output {vout} is marked as change but does not pay this wallet"));
             }
             is_change[vout as usize] = true;
@@ -340,7 +371,8 @@ impl Unsigned {
 
     /// The signed transaction (call [`Unsigned::review`] first).
     pub fn sign(&self, net: &Network, seed: &[u8; 64]) -> Tx {
-        let keys: Vec<SigningKey> = self.paths.iter().map(|&(c, i)| hd::key_at(seed, ACCOUNT, c, i)).collect();
+        let keys: Vec<SigningKey> =
+            self.paths.iter().map(|&(c, i)| hd::key_at_coin(seed, net.wallet_coin_type, ACCOUNT, c, i)).collect();
         let mut tx = self.tx.clone();
         tx.sign(&net.chain_id, &keys.iter().collect::<Vec<_>>());
         tx
@@ -382,7 +414,7 @@ mod tests {
     fn restore_scan_finds_used_addresses_past_gaps() {
         let (mut w, seed) = wallet();
         let used = [w.receive[3], w.receive[19], w.change[0]];
-        let far = owner_at(&seed, hd::RECEIVE, 45); // beyond a gap of 20 after index 19: 20..39 unused, so 45 is not found
+        let far = owner_at(&seed, hd::COIN_TYPE, hd::RECEIVE, 45); // beyond a gap of 20 after index 19: 20..39 unused, so 45 is not found
         let mut fresh =
             WalletFile { receive: vec![], change: vec![], receive_issued: 1, change_issued: 0, ..w.watch_copy() };
         fresh.seed = w.seed.clone();

@@ -1,6 +1,6 @@
 //! `requantd`: the Requant full node.
 //!
-//! requantd [--network test|regtest|pqc-lab|snova-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...
+//! requantd [--network main|test|regtest|pqc-lab|snova-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...
 //!          [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS] [--rpc-token-file FILE]
 //!          [--no-discover] [--explorer ADDR] [--version]
 //!          [--pool ADDR --pool-key FILE [--pool-fee PERCENT] [--pool-share-bits N] [--pool-min-payout RQT]
@@ -32,7 +32,7 @@ fn main() {
     let value = |k: usize| args.get(k + 1).cloned().unwrap_or_else(|| usage(&format!("{} needs a value", args[k])));
     while k < args.len() {
         match args[k].as_str() {
-            "--network" => net = Network::by_name(&value(k)).unwrap_or_else(|| usage("unknown network")),
+            "--network" => net = Network::named(&value(k)).unwrap_or_else(|e| usage(e)),
             "--datadir" => datadir = Some(value(k)),
             "--listen" => listen = Some(value(k)),
             "--rpc" => rpc = Some(value(k)),
@@ -165,12 +165,7 @@ fn main() {
         }
         discover = false;
     }
-    let default_port = match net.name {
-        "test" => 19333,
-        "pqc-lab" => 19554,
-        "snova-lab" => 19654,
-        _ => 19444,
-    };
+    let default_port = net.p2p_port();
     let default_listen = if local_lab { "127.0.0.1" } else { "0.0.0.0" };
     let listen = listen.unwrap_or_else(|| format!("{default_listen}:{default_port}"));
     let rpc = rpc.unwrap_or_else(|| format!("127.0.0.1:{}", default_port + 1));
@@ -263,7 +258,7 @@ fn usage(msg: &str) -> ! {
         eprintln!("requantd: {msg}");
     }
     eprintln!(
-        "usage: requantd [--network test|regtest|pqc-lab|snova-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...\n\
+        "usage: requantd [--network main|test|regtest|pqc-lab|snova-lab] [--datadir DIR] [--listen ADDR] [--rpc ADDR] [--connect HOST:PORT]...\n\
          \x20               [--mine PKH_HEX] [--mine-interval-ms N] [--threads N] [--max-reorg BLOCKS]
 \n                         [--rpc-token-file FILE] [--rpc-cookie] [--reject-dust-outputs] [--no-discover] [--explorer ADDR] [--auto-update] [--version]
                          [--faucet-key FILE [--faucet-amount RQT] [--faucet-daily RQT]] [--notify-url URL] [--notify-telegram TOKEN:CHAT | --notify-telegram-file FILE] [--max-upload 50G]"

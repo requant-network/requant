@@ -2,8 +2,9 @@
 //! seed by PBKDF2-HMAC-SHA512) and SLIP-0010 derivation for ed25519 (hardened children only, as SLIP-0010
 //! requires for ed25519). Secrets live in `Zeroizing` buffers and are wiped when dropped.
 //!
-//! Requant keys sit at `m/44'/1'/account'/chain'/index'`: chain 0 receives, chain 1 takes change. Coin
-//! type 1 is SLIP-0044's "testnet (all coins)"; a main network would need its own registered number.
+//! Test keys retain `m/44'/1'/account'/chain'/index'`: chain 0 receives, chain 1 takes change.
+//! Mainnet uses its explicitly approved coin type in that same position. Its launch
+//! configuration remains unset; these helpers do not assign a production coin type.
 
 use sha2::{Digest, Sha256, Sha512};
 use zeroize::{Zeroize, Zeroizing};
@@ -152,7 +153,13 @@ impl Node {
 
 /// The signing key at `m/44'/1'/account'/chain'/index'`.
 pub fn key_at(seed: &[u8; 64], account: u32, chain: u32, index: u32) -> ed25519_dalek::SigningKey {
-    let node = Node::derive(seed, &[PURPOSE, COIN_TYPE, account, chain, index]);
+    key_at_coin(seed, COIN_TYPE, account, chain, index)
+}
+
+/// Network-specific `m/44'/coin_type'/account'/chain'/index'`.
+/// The legacy `key_at` deliberately keeps the testnet path for compatibility.
+pub fn key_at_coin(seed: &[u8; 64], coin_type: u32, account: u32, chain: u32, index: u32) -> ed25519_dalek::SigningKey {
+    let node = Node::derive(seed, &[PURPOSE, coin_type, account, chain, index]);
     ed25519_dalek::SigningKey::from_bytes(&node.key)
 }
 

@@ -16,7 +16,7 @@ function is `SPEC.md` (TNet v1), unchanged.
 
 ## 2. Networks
 
-| | main (planned, not in the code yet) | test | regtest |
+| | main (release-gated; launch parameters pending) | test | regtest |
 |---|---|---|---|
 | name (for `chain_id`) | `main` | `test` | `regtest` |
 | work function | TNet v1 | TNet v1 | TNet `n = 256, B = 64, L = 4, w = 64, M = 14170` |
@@ -34,6 +34,12 @@ function is `SPEC.md` (TNet v1), unchanged.
 `chain_id = H("requant/chain", name)`. Regtest exists for tests and local development; its small work
 function makes CPU mining instant. The main network's genesis target is chosen at launch from the
 test network's hashrate so that ASERT does not start from a trivially easy target (an instamine).
+
+Mainnet profile construction is implemented, but `MAINNET_LAUNCH = None` keeps
+node and wallet startup disabled until a reviewed release fixes the launch
+parameters. Address prefixes, ports, storage identity and wallet derivation are
+documented in [Mainnet profile readiness](docs/MAINNET_PROFILE_READINESS.md).
+Synthetic test candidates do not define a production genesis or fund address.
 
 ## 3. Block header and work claim
 

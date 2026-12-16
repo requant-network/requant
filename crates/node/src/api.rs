@@ -117,7 +117,9 @@ pub fn answer(shared: &Shared, method: &str, path: &str, body: &[u8], ip: IpAddr
         (false, ["", "api", "info"]) => (
             "200 OK",
             json!({
-                "network": st.chain.net.name, "height": st.chain.height(), "tip": hex(&st.chain.tip()),
+                "network": st.chain.net.name,
+                "chain_id": hex(&st.chain.net.chain_id),
+                "genesis": hex(&requant_consensus::block::genesis(&st.chain.net).id(&st.chain.net)), "height": st.chain.height(), "tip": hex(&st.chain.tip()),
                 "version": crate::node::VERSION, "mempool": st.mempool.len(),
                 "ml_dsa_activation_height": st.chain.net.ml_dsa_height,
                 "ml_dsa_active": st.chain.net.ml_dsa_active_at(st.chain.height()),

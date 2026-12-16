@@ -35,6 +35,54 @@ pub const REGTEST_GENESIS_TIME: u64 = 1_791_504_000;
 /// Development fund: 6% of the block reward for heights `1..=2^21` (about four years).
 pub const DEV_FUND_PERCENT: u64 = 6;
 pub const DEV_FUND_LAST: u64 = 1 << 21;
+
+/// Filled only by a reviewed mainnet release. No test key, time or seed is a default.
+pub const MAINNET_LAUNCH: Option<MainnetLaunch> = None;
+pub const MAINNET_PENDING: &str = "mainnet launch parameters are not configured in this release";
+
+#[derive(Clone, Copy, Debug)]
+pub struct MainnetLaunch {
+    pub genesis_time: u64,
+    pub genesis_target: U256,
+    pub dev_fund: [u8; 32],
+    /// A separately approved hardened coin type, never testnet's 1.
+    pub wallet_coin_type: u32,
+    pub seeds: &'static [&'static str],
+}
+
+impl MainnetLaunch {
+    /// Construct a candidate for offline verification. This does not enable public startup.
+    pub fn network(&self) -> Result<Network, &'static str> {
+        if self.genesis_time == 0 || self.genesis_target == U256::ZERO || self.genesis_target > U256::low_mask(240) {
+            return Err("mainnet needs a launch time and a target within its proof-of-work limit");
+        }
+        if self.dev_fund == [0; 32]
+            || self.dev_fund == TEST_DEV_FUND
+            || self.dev_fund == crate::tx::pkh(&regtest_dev_key().verifying_key().to_bytes())
+        {
+            return Err("mainnet needs a separate fund owner hash");
+        }
+        if self.wallet_coin_type <= 1 || self.wallet_coin_type >= 0x8000_0000 {
+            return Err("mainnet needs a separate non-hardened coin type number greater than 1");
+        }
+        if self.seeds.len() < 2
+            || self.seeds.iter().enumerate().any(|(i, seed)| {
+                self.seeds[..i].contains(seed)
+                    || seed.chars().any(char::is_whitespace)
+                    || seed.rsplit_once(':').is_none_or(|(host, port)| {
+                        host.is_empty() || port.parse::<u16>().ok().filter(|p| *p != 0).is_none()
+                    })
+            })
+        {
+            return Err("mainnet needs at least two distinct host:port seed endpoints");
+        }
+        let mut net =
+            Network::make("main", tnet::V1, (1440, 60), 240, self.genesis_time, 100, (self.dev_fund, DEV_FUND_LAST));
+        net.genesis_target = self.genesis_target;
+        net.wallet_coin_type = self.wallet_coin_type;
+        Ok(net)
+    }
+}
 /// Test network fund owner: key hash of the project owner's fund key,
 /// address `trq1qvfkg4mygtgkcthzsnjdpgqdujda8vm92cg62vas08aylluhf5gqsezeems`.
 pub const TEST_DEV_FUND: [u8; 32] = [
@@ -64,6 +112,8 @@ pub fn regtest_dev_key() -> ed25519_dalek::SigningKey {
 #[derive(Clone, Debug)]
 pub struct Network {
     pub name: &'static str,
+    /// Hardened SLIP-0010 path component; existing test wallets keep coin type 1.
+    pub wallet_coin_type: u32,
     pub chain_id: [u8; 32],
     pub tnet: tnet::Params,
     /// Target spacing `T` in seconds.
@@ -113,6 +163,7 @@ impl Network {
         let pow_limit = U256::low_mask(limit_bits);
         Network {
             name,
+            wallet_coin_type: 1,
             chain_id: tagged("requant/chain", &[name.as_bytes()]),
             tnet,
             spacing: 60,
@@ -201,8 +252,35 @@ impl Network {
         self.is_pqc_lab() || self.is_snova_lab()
     }
 
+    pub fn mainnet() -> Result<Self, &'static str> {
+        MAINNET_LAUNCH.as_ref().ok_or(MAINNET_PENDING)?.network()
+    }
+
+    pub fn named(name: &str) -> Result<Self, &'static str> {
+        if name == "main" {
+            Self::mainnet()
+        } else {
+            Self::by_name(name).ok_or("unknown network")
+        }
+    }
+
+    pub fn p2p_port(&self) -> u16 {
+        match self.name {
+            "main" => 9333,
+            "test" => 19333,
+            "pqc-lab" => 19554,
+            "snova-lab" => 19654,
+            _ => 19444,
+        }
+    }
+
+    pub fn rpc_port(&self) -> u16 {
+        self.p2p_port() + 1
+    }
+
     pub fn by_name(name: &str) -> Option<Self> {
         match name {
+            "main" => Self::mainnet().ok(),
             "test" => Some(Self::test()),
             "regtest" => Some(Self::regtest()),
             "pqc-lab" => Some(Self::pqc_lab()),

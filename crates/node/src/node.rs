@@ -1267,7 +1267,28 @@ fn load_bans(path: &std::path::Path) -> HashMap<IpAddr, u64> {
 }
 
 /// Open storage, replay it, and start listening, connecting, RPC and mining as configured.
-pub fn start(cfg: Config) -> io::Result<Handle> {
+pub fn start(mut cfg: Config) -> io::Result<Handle> {
+    if cfg.net.name == "main" {
+        let expected = Network::mainnet().map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+        if cfg.net.chain_id != expected.chain_id
+            || requant_consensus::block::genesis(&cfg.net).id(&cfg.net)
+                != requant_consensus::block::genesis(&expected).id(&expected)
+            || cfg.net.dev_fund != expected.dev_fund
+            || cfg.net.wallet_coin_type != expected.wallet_coin_type
+        {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "mainnet parameters differ from this release"));
+        }
+        // Use the entire release profile, not caller overrides of consensus rules.
+        cfg.net = expected;
+        if cfg.faucet.is_some() {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "the test faucet is unavailable on mainnet"));
+        }
+        if cfg.discover && cfg.connect.is_empty() {
+            if let Some(launch) = requant_consensus::params::MAINNET_LAUNCH.as_ref() {
+                cfg.connect.extend(launch.seeds.iter().map(|s| s.to_string()));
+            }
+        }
+    }
     let local_lab = cfg.net.is_local_lab();
     if local_lab
         && (!cfg.listen.ip().is_loopback()
@@ -1287,6 +1308,7 @@ pub fn start(cfg: Config) -> io::Result<Handle> {
         ));
     }
     let dir = cfg.datadir.join(cfg.net.name);
+    crate::network_identity::bind_directory(&dir, &cfg.net)?;
     // a just-installed update that keeps failing is rolled back before anything else (see `release`)
     if !local_lab {
         crate::release::startup_check(&dir.join("update"));
