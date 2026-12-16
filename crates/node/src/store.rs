@@ -105,6 +105,12 @@ impl Store {
         Ok(at)
     }
 
+    /// Fault injection is compiled only into unit tests, never into a node binary.
+    #[cfg(test)]
+    pub(crate) fn replace_writer_for_test(&mut self, file: File) {
+        self.file = file;
+    }
+
     /// A reader of this file's records by block id (see [`Bodies`]).
     pub fn bodies(&self, net: Network) -> io::Result<Bodies> {
         Ok(Bodies { file: File::open(&self.path)?, net, index: RwLock::new(HashMap::new()) })
