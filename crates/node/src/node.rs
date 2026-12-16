@@ -1378,7 +1378,7 @@ pub fn start(cfg: Config) -> io::Result<Handle> {
         bans_path: dir.join("bans.txt"),
         allow_local,
         started: now(),
-        pool: cfg.pool.clone().map(|p| crate::pool::Pool::new(p, dir.join("pool.json"))),
+        pool: cfg.pool.clone().map(|p| crate::pool::Pool::new(p, dir.join("pool.json"), cfg.net.chain_id)),
         epoch_dir: dir.join("epochs"),
         mempool_path: dir.join("mempool.dat"),
         mempool_saved: (0, 0),
