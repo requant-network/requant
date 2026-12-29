@@ -1,0 +1,9 @@
+{
+  "hw.model": "MacBookPro18,3",
+  "machdep.cpu.brand_string": "Apple M1 Pro",
+  "hw.memsize": "17179869184",
+  "hw.ncpu": "10",
+  "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83",
+  "local_date": "2026-12-30",
+  "timezone": "Asia/Yekaterinburg"
+}

@@ -1,0 +1,367 @@
+== pytest: /opt/homebrew/opt/python@3.13/bin/python3.13 -m pytest tests -q
+/opt/homebrew/opt/python@3.13/bin/python3.13: No module named pytest
+== pytest: FAILED
+== cargo fmt: /opt/homebrew/bin/cargo fmt --all --check
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/src/pqc.rs:59:
+     if prefix != ADDRESS_PREFIX || data.first() != Some(&1) {
+         return Err("unknown ML-DSA address network or version");
+     }
+-    convert_bits(&data[1..], 5, 8, false)
+-        .and_then(|bytes| bytes.try_into().ok())
+-        .ok_or("invalid ML-DSA address")
++    convert_bits(&data[1..], 5, 8, false).and_then(|bytes| bytes.try_into().ok()).ok_or("invalid ML-DSA address")
+ }
+ 
+ pub fn input(prev: OutPoint, key: &SigningKey<MlDsa44>) -> Input {
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/src/pqc.rs:68:
+-    let witness = Witness {
+-        public: key.verifying_key().encode().into(),
+-        signature: [0; 2420],
+-    };
+-    Input {
+-        unlock: Unlock::MlDsa44(Box::new(witness)),
+-        ..Input::new(prev)
+-    }
++    let witness = Witness { public: key.verifying_key().encode().into(), signature: [0; 2420] };
++    Input { unlock: Unlock::MlDsa44(Box::new(witness)), ..Input::new(prev) }
+ }
+ 
+ pub fn sign(tx: &mut Tx, index: usize, key: &Key) -> Result<(), Error> {
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:4:
+ use requant_consensus::block::Block;
+ use requant_consensus::chain::{mine, Chain};
+ use requant_consensus::params::Network;
+-use requant_consensus::{pqc, snova};
+ use requant_consensus::tx::{pkh, Hash, Input, OutPoint, Output, Tx, Unlock};
+ use requant_consensus::Error;
++use requant_consensus::{pqc, snova};
+ use std::{hint::black_box, time::Instant};
+ use zeroize::Zeroizing;
+ 
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:29:
+ }
+ 
+ fn legacy(chain_id: &Hash, key: &EdKey, prev: OutPoint, outputs: Vec<Output>) -> Tx {
+-    let mut tx = Tx::Transfer {
+-        inputs: vec![Input::new(prev)],
+-        outputs,
+-    };
++    let mut tx = Tx::Transfer { inputs: vec![Input::new(prev)], outputs };
+     tx.sign(chain_id, &[key]);
+     tx
+ }
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:39:
+ 
+ fn sign(key: &SigningKey<MlDsa44>, prev: OutPoint, outputs: Vec<Output>) -> Tx {
+-    let mut tx = Tx::Transfer {
+-        inputs: vec![pqc::input(prev, key)],
+-        outputs,
+-    };
++    let mut tx = Tx::Transfer { inputs: vec![pqc::input(prev, key)], outputs };
+     pqc::sign(&mut tx, 0, key).unwrap();
+     tx
+ }
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:61:
+ }
+ 
+ fn inputs(tx: &mut Tx) -> &mut Vec<Input> {
+-    let Tx::Transfer { inputs, .. } = tx else {
+-        unreachable!()
+-    };
++    let Tx::Transfer { inputs, .. } = tx else { unreachable!() };
+     inputs
+ }
+ 
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:121:
+         extend(&mut chain, &[22; 32], vec![]);
+     }
+ 
+-    let mut payment = Tx::Transfer {
+-        inputs: vec![key.input(outpoint)],
+-        outputs: vec![Output { value: value - FEE, pkh: [23; 32] }],
+-    };
++    let mut payment =
++        Tx::Transfer { inputs: vec![key.input(outpoint)], outputs: vec![Output { value: value - FEE, pkh: [23; 32] }] };
+     let inactive = Error::Invalid("SNOVA is not active at this height");
+     assert!(key.sign(&testnet, &mut payment, 0).is_err());
+     key.sign(&net, &mut payment, 0).unwrap();
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:158:
+     assert_ne!(genesis, Chain::new(Network::regtest(), 1).tip());
+     let chain_id = chain.net.chain_id;
+     let first = block(&mut chain, &legacy_owner, vec![]);
+-    let coin = OutPoint {
+-        txid: first.txs[0].txid(),
+-        vout: 0,
+-    };
++    let coin = OutPoint { txid: first.txs[0].txid(), vout: 0 };
+     chain.accept(first, NOW).unwrap();
+     for _ in 0..chain.net.maturity {
+         extend(&mut chain, &legacy_owner, vec![]);
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:185:
+         &chain_id,
+         &legacy_key,
+         coin,
+-        vec![
+-            Output {
+-                value: half,
+-                pkh: pq_owner,
+-            },
+-            Output {
+-                value: value - FEE - half,
+-                pkh: legacy_owner,
+-            },
+-        ],
++        vec![Output { value: half, pkh: pq_owner }, Output { value: value - FEE - half, pkh: legacy_owner }],
+     );
+-    let pq_coin = OutPoint {
+-        txid: migration.txid(),
+-        vout: 0,
+-    };
+-    let ed_coin = OutPoint {
+-        txid: migration.txid(),
+-        vout: 1,
+-    };
++    let pq_coin = OutPoint { txid: migration.txid(), vout: 0 };
++    let ed_coin = OutPoint { txid: migration.txid(), vout: 1 };
+     extend(&mut chain, &legacy_owner, vec![migration]);
+     assert_eq!(chain.coin(&pq_coin).unwrap().output.pkh, pq_owner);
+-    let outputs = vec![Output {
+-        value: half - FEE,
+-        pkh: legacy_owner,
+-    }];
++    let outputs = vec![Output { value: half - FEE, pkh: legacy_owner }];
+     let signed = sign(&original_key, pq_coin, outputs.clone()).encode();
+     drop(original_key);
+ 
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:218:
+     let good = sign(&key, pq_coin, outputs.clone());
+     assert_eq!(good.encode(), signed);
+     assert_eq!(validate(&chain, &signed), Ok(FEE));
++    assert_eq!(good.check_standalone(&Network::test().chain_id), Err(Error::Invalid("bad ML-DSA signature")));
+     assert_eq!(
+-        good.check_standalone(&Network::test().chain_id),
+-        Err(Error::Invalid("bad ML-DSA signature"))
+-    );
+-    assert_eq!(
+         good.check_standalone(&Network::regtest().chain_id),
+         Err(Error::Invalid("ML-DSA is disabled on this chain"))
+     );
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:229:
+ 
+     let mut changed_output = good.clone();
+-    let Tx::Transfer { outputs: changed, .. } = &mut changed_output else {
+-        unreachable!()
+-    };
++    let Tx::Transfer { outputs: changed, .. } = &mut changed_output else { unreachable!() };
+     changed[0].value -= 1;
+     let invalid_block = block(&mut chain, &legacy_owner, vec![changed_output]);
+-    assert_eq!(
+-        chain.accept(invalid_block, NOW),
+-        Err(Error::Invalid("bad ML-DSA signature"))
+-    );
++    assert_eq!(chain.accept(invalid_block, NOW), Err(Error::Invalid("bad ML-DSA signature")));
+     assert!(chain.coin(&pq_coin).is_some());
+ 
+     let mut changed_signature = good.clone();
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:243:
+-    let Unlock::MlDsa44(witness) = &mut inputs(&mut changed_signature)[0].unlock else {
+-        unreachable!()
+-    };
++    let Unlock::MlDsa44(witness) = &mut inputs(&mut changed_signature)[0].unlock else { unreachable!() };
+     witness.signature[0] ^= 1;
+     assert_eq!(changed_signature.txid(), good.txid());
+     assert_ne!(changed_signature.wtxid(), good.wtxid());
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:249:
+     assert!(validate(&chain, &changed_signature.encode()).is_err());
+     let mut changed_padding = good.clone();
+     inputs(&mut changed_padding)[0].sig[0] = 1;
+-    assert_eq!(
+-        validate(&chain, &changed_padding.encode()),
+-        Err(Error::Invalid("noncanonical ML-DSA input"))
+-    );
++    assert_eq!(validate(&chain, &changed_padding.encode()), Err(Error::Invalid("noncanonical ML-DSA input")));
+ 
+     let mut unknown = signed.clone();
+     // v1 header + kind + count + outpoint + reserved Ed25519 slots + v2 locks.
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:261:
+     unknown[tag] = 0x7f;
+     assert_eq!(Tx::decode_exact(&unknown), Err(Error::Decode("unlock kind")));
+     unknown[tag] = 9 | 0x80;
+-    assert_eq!(
+-        validate(&chain, &unknown),
+-        Err(Error::Invalid("noncanonical ML-DSA input"))
+-    );
++    assert_eq!(validate(&chain, &unknown), Err(Error::Invalid("noncanonical ML-DSA input")));
+     let mut unsupported = signed.clone();
+     unsupported[0] = 99;
+     assert_eq!(Tx::decode_exact(&unsupported), Err(Error::Decode("tx version")));
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:271:
+     assert!(Tx::decode_exact(&signed[..signed.len() - 1]).is_err());
+ 
+     let wrong_owner = legacy(&chain_id, &legacy_key, pq_coin, outputs.clone());
+-    assert_eq!(
+-        validate(&chain, &wrong_owner.encode()),
+-        Err(Error::Invalid("input key does not match the output"))
+-    );
++    assert_eq!(validate(&chain, &wrong_owner.encode()), Err(Error::Invalid("input key does not match the output")));
+     let mut wrong_backup = Zeroizing::new(*backup);
+     wrong_backup[32] ^= 1;
+     let wrong_key = restore(&wrong_backup[..]).unwrap();
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:281:
+     let wrong_owner = sign(&wrong_key, pq_coin, outputs.clone());
+-    assert_eq!(
+-        validate(&chain, &wrong_owner.encode()),
+-        Err(Error::Invalid("input key does not match the output"))
+-    );
++    assert_eq!(validate(&chain, &wrong_owner.encode()), Err(Error::Invalid("input key does not match the output")));
+ 
+     let ed = legacy(&chain_id, &legacy_key, ed_coin, outputs.clone());
+     assert_eq!(validate(&chain, &ed.encode()), Ok(value - FEE - 2 * half + FEE));
+Diff in /private/tmp/requant-r3-20261230/crates/consensus/tests/pqc_wallet.rs:289:
+-    println!(
+-        "native_size_bytes ed25519={} ml_dsa_44={}",
+-        ed.encode().len(),
+-        signed.len()
+-    );
++    println!("native_size_bytes ed25519={} ml_dsa_44={}", ed.encode().len(), signed.len());
+     if std::env::var_os("PQC_BENCH").is_some() {
+         bench("ed25519", &chain, |i| {
+-            legacy(
+-                &chain_id,
+-                &legacy_key,
+-                ed_coin,
+-                vec![Output {
+-                    value: half - FEE - i,
+-                    pkh: legacy_owner,
+-                }],
+-            )
++            legacy(&chain_id, &legacy_key, ed_coin, vec![Output { value: half - FEE - i, pkh: legacy_owner }])
+         });
+-        bench("ml_dsa_44", &chain, |i| {
+-            sign(
+-                &key,
+-                pq_coin,
+-                vec![Output {
+-                    value: half - FEE - i,
+-                    pkh: legacy_owner,
+-                }],
+-            )
+-        });
++        bench("ml_dsa_44", &chain, |i| sign(&key, pq_coin, vec![Output { value: half - FEE - i, pkh: legacy_owner }]));
+     }
+     let recovered = Tx::decode_exact(&signed).unwrap();
+-    let paid = OutPoint {
+-        txid: recovered.txid(),
+-        vout: 0,
+-    };
++    let paid = OutPoint { txid: recovered.txid(), vout: 0 };
+     extend(&mut chain, &legacy_owner, vec![ed, recovered]);
+     assert!(chain.coin(&pq_coin).is_none());
+     assert!(chain.coin(&ed_coin).is_none());
+Diff in /private/tmp/requant-r3-20261230/crates/node/src/explorer.rs:366:
+     let label = esc(network_label(net));
+     let footer = esc(&network_title(net));
+     let notice = if net.name == "main" { "" } else { " · test coins have no value" };
+-    let faucet = if net.name == "main" { String::new() } else {
+-        format!("<a href=\"/faucet\"{}>Faucet</a>", on("Faucet"))
+-    };
++    let faucet =
++        if net.name == "main" { String::new() } else { format!("<a href=\"/faucet\"{}>Faucet</a>", on("Faucet")) };
+     let safe_title = esc(title);
+     format!(
+         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">{meta}\
+Diff in /private/tmp/requant-r3-20261230/crates/node/src/explorer.rs:388:
+ fn network_identity(net: &Network) -> String {
+     let chain_id = hex(&net.chain_id);
+     let genesis = hex(&requant_consensus::block::genesis(net).id(net));
+-    format!("<section class=\"panel\"><h2>Network identity</h2><dl>\
++    format!(
++        "<section class=\"panel\"><h2>Network identity</h2><dl>\
+         <dt>Network</dt><dd>{}</dd><dt>Chain ID</dt><dd><code class=\"cmd2\">{chain_id}</code></dd>\
+         <dt>Genesis</dt><dd><code class=\"cmd2\">{genesis}</code></dd></dl>\
+-        <p>Compare these identifiers with your wallet and other nodes before using this network.</p></section>", esc(net.name))
++        <p>Compare these identifiers with your wallet and other nodes before using this network.</p></section>",
++        esc(net.name)
++    )
+ }
+ 
+ fn route(shared: &Shared, path: &str, host: &str) -> (&'static str, String) {
+Diff in /private/tmp/requant-r3-20261230/crates/node/src/explorer.rs:996:
+     let share = if network_rate > 0.0 { (rate / network_rate * 100.0).min(100.0) } else { 0.0 };
+     let network = esc(network_label(net));
+     let network_arg = esc(net.name);
+-    let faucet_hint = if net.name == "main" { "" } else { "<p>Need test coins? Check the <a href=\"/faucet\">faucet</a>.</p>" };
++    let faucet_hint =
++        if net.name == "main" { "" } else { "<p>Need test coins? Check the <a href=\"/faucet\">faucet</a>.</p>" };
+     let last =
+         s["last_block_time"].as_u64().map(|t| format!("last {} ago", ago(t))).unwrap_or_else(|| "none yet".into());
+     let mut body = format!(
+Diff in /private/tmp/requant-r3-20261230/crates/node/src/explorer.rs:1328:
+             dev_fund: [42; 32],
+             wallet_coin_type: 777_777,
+             seeds: &["a.example:9333", "b.example:9333"],
+-        }.network().unwrap();
++        }
++        .network()
++        .unwrap();
+         assert!(Network::mainnet().is_err());
+         for net in [Network::test(), Network::regtest(), main] {
+             let identity = network_identity(&net);
+Diff in /private/tmp/requant-r3-20261230/crates/node/src/lib.rs:10:
+ pub mod load;
+ pub mod mempool;
+ pub mod msg;
+-pub mod node;
+ mod network_identity;
++pub mod node;
+ pub mod pool;
+ pub mod release;
+ pub mod rpc;
+Diff in /private/tmp/requant-r3-20261230/crates/node/tests/two_nodes.rs:462:
+     let st = b2.shared.lock().unwrap();
+     assert!(st.mempool.contains(&parent.txid()) && st.mempool.contains(&child.txid()));
+ }
+-mod pqc_native_relay { include!("pqc_native_relay.inc"); }
++mod pqc_native_relay {
++    include!("pqc_native_relay.inc");
++}
+ 
+== cargo fmt: FAILED
+== cargo clippy: /opt/homebrew/bin/cargo clippy --workspace --all-targets --quiet -- -D warnings
+error: rustc 1.87.0 is not supported by the following packages:
+  icu_collections@2.3.0 requires rustc 1.88
+  icu_locale_core@2.3.0 requires rustc 1.88
+  icu_normalizer@2.3.0 requires rustc 1.88
+  icu_normalizer_data@2.3.0 requires rustc 1.88
+  icu_normalizer_data@2.3.0 requires rustc 1.88
+  icu_normalizer_data@2.3.0 requires rustc 1.88
+  icu_properties@2.3.0 requires rustc 1.88
+  icu_properties_data@2.3.0 requires rustc 1.88
+  icu_properties_data@2.3.0 requires rustc 1.88
+  icu_properties_data@2.3.0 requires rustc 1.88
+  icu_provider@2.3.1 requires rustc 1.88
+Either upgrade rustc or select compatible dependency versions with
+`cargo update <name>@<current-ver> --precise <compatible-ver>`
+where `<compatible-ver>` is the latest version supporting rustc 1.87.0
+
+== cargo clippy: FAILED
+== cargo test: /opt/homebrew/bin/cargo test --workspace --quiet
+error: rustc 1.87.0 is not supported by the following packages:
+  icu_collections@2.3.0 requires rustc 1.88
+  icu_locale_core@2.3.0 requires rustc 1.88
+  icu_normalizer@2.3.0 requires rustc 1.88
+  icu_normalizer_data@2.3.0 requires rustc 1.88
+  icu_normalizer_data@2.3.0 requires rustc 1.88
+  icu_normalizer_data@2.3.0 requires rustc 1.88
+  icu_properties@2.3.0 requires rustc 1.88
+  icu_properties_data@2.3.0 requires rustc 1.88
+  icu_properties_data@2.3.0 requires rustc 1.88
+  icu_properties_data@2.3.0 requires rustc 1.88
+  icu_provider@2.3.1 requires rustc 1.88
+Either upgrade rustc or select compatible dependency versions with
+`cargo update <name>@<current-ver> --precise <compatible-ver>`
+where `<compatible-ver>` is the latest version supporting rustc 1.87.0
+
+== cargo test: FAILED
+forge not found (set FORGE): contract checks skipped
+CHECKS FAILED

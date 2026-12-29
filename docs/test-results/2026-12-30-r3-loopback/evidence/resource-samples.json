@@ -1,0 +1,237 @@
+[
+  {
+    "elapsed_s": 0.278,
+    "rss_bytes": 42991616,
+    "disk_bytes": 15618
+  },
+  {
+    "elapsed_s": 0.537,
+    "rss_bytes": 42991616,
+    "disk_bytes": 199938
+  },
+  {
+    "elapsed_s": 0.798,
+    "rss_bytes": 42991616,
+    "disk_bytes": 380162
+  },
+  {
+    "elapsed_s": 1.063,
+    "rss_bytes": 42893312,
+    "disk_bytes": 455137
+  },
+  {
+    "elapsed_s": 1.326,
+    "rss_bytes": 43089920,
+    "disk_bytes": 577925
+  },
+  {
+    "elapsed_s": 1.587,
+    "rss_bytes": 43073536,
+    "disk_bytes": 762245
+  },
+  {
+    "elapsed_s": 1.847,
+    "rss_bytes": 41730048,
+    "disk_bytes": 874570
+  },
+  {
+    "elapsed_s": 2.109,
+    "rss_bytes": 42926080,
+    "disk_bytes": 966690
+  },
+  {
+    "elapsed_s": 2.368,
+    "rss_bytes": 42909696,
+    "disk_bytes": 1134626
+  },
+  {
+    "elapsed_s": 2.629,
+    "rss_bytes": 42893312,
+    "disk_bytes": 1263468
+  },
+  {
+    "elapsed_s": 2.894,
+    "rss_bytes": 47742976,
+    "disk_bytes": 1273011
+  },
+  {
+    "elapsed_s": 3.155,
+    "rss_bytes": 53690368,
+    "disk_bytes": 1305887
+  },
+  {
+    "elapsed_s": 3.417,
+    "rss_bytes": 53690368,
+    "disk_bytes": 1465631
+  },
+  {
+    "elapsed_s": 3.679,
+    "rss_bytes": 53690368,
+    "disk_bytes": 1670431
+  },
+  {
+    "elapsed_s": 3.941,
+    "rss_bytes": 53772288,
+    "disk_bytes": 1757925
+  },
+  {
+    "elapsed_s": 4.202,
+    "rss_bytes": 53886976,
+    "disk_bytes": 1864929
+  },
+  {
+    "elapsed_s": 4.464,
+    "rss_bytes": 53870592,
+    "disk_bytes": 2004193
+  },
+  {
+    "elapsed_s": 4.725,
+    "rss_bytes": 53870592,
+    "disk_bytes": 2180321
+  },
+  {
+    "elapsed_s": 4.986,
+    "rss_bytes": 53837824,
+    "disk_bytes": 2249635
+  },
+  {
+    "elapsed_s": 5.248,
+    "rss_bytes": 53968896,
+    "disk_bytes": 2359535
+  },
+  {
+    "elapsed_s": 5.509,
+    "rss_bytes": 53968896,
+    "disk_bytes": 2519279
+  },
+  {
+    "elapsed_s": 5.773,
+    "rss_bytes": 53985280,
+    "disk_bytes": 2691311
+  },
+  {
+    "elapsed_s": 6.034,
+    "rss_bytes": 53477376,
+    "disk_bytes": 2744098
+  },
+  {
+    "elapsed_s": 6.292,
+    "rss_bytes": 53575680,
+    "disk_bytes": 2875874
+  },
+  {
+    "elapsed_s": 6.554,
+    "rss_bytes": 53575680,
+    "disk_bytes": 3035618
+  },
+  {
+    "elapsed_s": 6.815,
+    "rss_bytes": 48300032,
+    "disk_bytes": 3148603
+  },
+  {
+    "elapsed_s": 7.076,
+    "rss_bytes": 54624256,
+    "disk_bytes": 3215847
+  },
+  {
+    "elapsed_s": 7.334,
+    "rss_bytes": 54640640,
+    "disk_bytes": 3400167
+  },
+  {
+    "elapsed_s": 7.594,
+    "rss_bytes": 54624256,
+    "disk_bytes": 3547623
+  },
+  {
+    "elapsed_s": 7.853,
+    "rss_bytes": 48627712,
+    "disk_bytes": 3667870
+  },
+  {
+    "elapsed_s": 8.11,
+    "rss_bytes": 54345728,
+    "disk_bytes": 3731618
+  },
+  {
+    "elapsed_s": 8.372,
+    "rss_bytes": 54362112,
+    "disk_bytes": 3948706
+  },
+  {
+    "elapsed_s": 8.633,
+    "rss_bytes": 48742400,
+    "disk_bytes": 4110936
+  },
+  {
+    "elapsed_s": 8.895,
+    "rss_bytes": 49397760,
+    "disk_bytes": 4223767
+  },
+  {
+    "elapsed_s": 9.153,
+    "rss_bytes": 49610752,
+    "disk_bytes": 4373623
+  },
+  {
+    "elapsed_s": 9.42,
+    "rss_bytes": 49577984,
+    "disk_bytes": 4553847
+  },
+  {
+    "elapsed_s": 9.677,
+    "rss_bytes": 48398336,
+    "disk_bytes": 4666471
+  },
+  {
+    "elapsed_s": 9.938,
+    "rss_bytes": 49446912,
+    "disk_bytes": 4749559
+  },
+  {
+    "elapsed_s": 10.2,
+    "rss_bytes": 49463296,
+    "disk_bytes": 4913399
+  },
+  {
+    "elapsed_s": 10.462,
+    "rss_bytes": 49446912,
+    "disk_bytes": 5081335
+  },
+  {
+    "elapsed_s": 10.724,
+    "rss_bytes": 49299456,
+    "disk_bytes": 5096249
+  },
+  {
+    "elapsed_s": 10.988,
+    "rss_bytes": 49381376,
+    "disk_bytes": 5158527
+  },
+  {
+    "elapsed_s": 11.257,
+    "rss_bytes": 54788096,
+    "disk_bytes": 5182498
+  },
+  {
+    "elapsed_s": 11.519,
+    "rss_bytes": 54820864,
+    "disk_bytes": 5355050
+  },
+  {
+    "elapsed_s": 11.78,
+    "rss_bytes": 54804480,
+    "disk_bytes": 5518890
+  },
+  {
+    "elapsed_s": 12.045,
+    "rss_bytes": 44154880,
+    "disk_bytes": 5605965
+  },
+  {
+    "elapsed_s": 12.306,
+    "rss_bytes": 38633472,
+    "disk_bytes": 5613079
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "protocol_commit": "ebdba2fef7fb7d085911273e3727d1a3e4e53e27",
+  "result": "setup_failed_before_child_start",
+  "error": "PermissionError: [Errno 1] Operation not permitted at os.nice(10)",
+  "owned_children_started": 0,
+  "state_directory": "/private/tmp/requant-r3-run-20261230/state",
+  "scope": "sandboxed setup; no node/miner measurement"
+}
