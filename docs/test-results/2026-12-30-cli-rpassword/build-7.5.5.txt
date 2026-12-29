@@ -1,0 +1,6 @@
+ Downloading crates ...
+  Downloaded rpassword v7.5.5
+   Compiling rpassword v7.5.5
+   Compiling requant-node v0.18.4 (/private/tmp/requant-cli-rpassword-20261230/crates/node)
+   Compiling requant-wallet v0.10.0 (/private/tmp/requant-cli-rpassword-20261230/crates/wallet)
+    Finished `release` profile [optimized] target(s) in 37.01s

@@ -1,0 +1,21 @@
+{
+  "base_commit": "31ac8db2df3df56fd8af90c2bf0781c90a50d8db",
+  "tested_source_commit": "bd6b3bb4d9419f0cb37fde58334aa7572b110ad3",
+  "toolchain": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "cargo": "1.87.0",
+  "profile": "release",
+  "build_jobs": 1,
+  "target": "/private/tmp/requant-cli-rpassword-target",
+  "cache_setup": "cp -cR APFS copy-on-write; distinct inodes and link count 1; not hardlinks",
+  "package": "requant-wallet 0.10.0",
+  "dependency": "rpassword =7.5.5",
+  "binary_sha256": {
+    "c3_node": "3d0e3477733a17bd6099b141a4f70f629cb4d7aec9964035d7de4a8d67aa1fb6",
+    "c3_wallet": "ef23640846655c6a07adcc7517e4e800589a93eb63bd65d2fd7d4ab7af91cb9d",
+    "c3_miner": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283",
+    "updated_wallet": "ca74bae248b70054332716cdfa80733156298ccf8f6fedf9fe8f7d373af2afc4"
+  },
+  "c3_binary_hashes_unchanged": true,
+  "advisory": "GHSA-2p6r-x3vv-xqm2",
+  "advisory_url": "https://github.com/advisories/GHSA-2p6r-x3vv-xqm2"
+}

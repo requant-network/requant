@@ -1,0 +1,9 @@
+   Compiling requant-wallet v0.10.0 (/private/tmp/requant-cli-rpassword-20261230/crates/wallet)
+    Finished `release` profile [optimized] target(s) in 6.87s
+     Running unittests src/lib.rs (/private/tmp/requant-cli-rpassword-target/release/deps/requant_wallet-fc5c3210808634d3)
+
+running 1 test
+test keyfile::encrypted_key_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.48s
+

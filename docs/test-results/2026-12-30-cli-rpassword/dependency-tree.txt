@@ -1,0 +1,2 @@
+rpassword v7.5.5
+└── requant-wallet v0.10.0 (/private/tmp/requant-cli-rpassword-20261230/crates/wallet)

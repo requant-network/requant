@@ -1,0 +1,85 @@
+{
+  "complete": true,
+  "checks": [
+    "Normal Unicode passphrase and confirmation create an encrypted test key without echo",
+    "The normal terminal prompt opens the disposable encrypted key",
+    "Incorrect normal passphrase is rejected",
+    "Mismatched confirmation is rejected without creating a key"
+  ],
+  "children": [
+    {
+      "pid": 43085,
+      "exit_code": 0,
+      "responses": 2,
+      "input_not_echoed": true,
+      "terminal_flags_restored": true
+    },
+    {
+      "pid": 43086,
+      "exit_code": 0,
+      "responses": 1,
+      "input_not_echoed": true,
+      "terminal_flags_restored": true
+    },
+    {
+      "pid": 43087,
+      "exit_code": 1,
+      "responses": 1,
+      "input_not_echoed": true,
+      "terminal_flags_restored": true
+    },
+    {
+      "pid": 43088,
+      "exit_code": 1,
+      "responses": 2,
+      "input_not_echoed": true,
+      "terminal_flags_restored": true
+    }
+  ],
+  "terminal_readiness": [
+    {
+      "pid": 43085,
+      "prompt_index": 0,
+      "echo_initially_on": false,
+      "echo_off_before_input": true,
+      "wait_seconds": 1.4e-05
+    },
+    {
+      "pid": 43085,
+      "prompt_index": 1,
+      "echo_initially_on": false,
+      "echo_off_before_input": true,
+      "wait_seconds": 1.1e-05
+    },
+    {
+      "pid": 43086,
+      "prompt_index": 0,
+      "echo_initially_on": false,
+      "echo_off_before_input": true,
+      "wait_seconds": 1.4e-05
+    },
+    {
+      "pid": 43087,
+      "prompt_index": 0,
+      "echo_initially_on": false,
+      "echo_off_before_input": true,
+      "wait_seconds": 8e-06
+    },
+    {
+      "pid": 43088,
+      "prompt_index": 0,
+      "echo_initially_on": false,
+      "echo_off_before_input": true,
+      "wait_seconds": 8e-06
+    },
+    {
+      "pid": 43088,
+      "prompt_index": 1,
+      "echo_initially_on": false,
+      "echo_off_before_input": true,
+      "wait_seconds": 4e-06
+    }
+  ],
+  "binary_sha256": "ca74bae248b70054332716cdfa80733156298ccf8f6fedf9fe8f7d373af2afc4",
+  "fixture_directory_removed": true
+}
