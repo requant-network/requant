@@ -32,7 +32,7 @@ consensus, signature, mining algorithm or network parameter changes.
 A and B connect directly; C initially reaches B through an opaque TCP proxy. The
 proxy drops live sockets and refuses new ones while partitioned. C remains alive
 and responsive to RPC. Real CPPminer subprocesses mine sequentially with one CPU
-thread and batch 1. Two synthetic payee hashes identify A/C rewards, without any
+thread and batch 4 (the minimum accepted by this miner). Two synthetic payee hashes identify A/C rewards, without any
 private keys or spends. These are two local miner identities, not independent
 physical sources of hash power. Actual RPC heights determine progress; the miner's
 accepted counter can include side branches and is not a height increment.
@@ -96,3 +96,10 @@ observation. Limit setup is now inside the result-recording try/finally. Retry
 requires tool-level permission for the same bounded local process; no limit,
 endpoint or acceptance criterion is weakened. The full baseline gate was not
 repeated, following the launch coordinator's instruction to reuse its failure.
+
+The next attempt (`484177d`) started one node at genesis but CPPminer rejected
+`--batch 1` before mining: its minimum accepted positive multiple is 4. Both
+owned children exited; no node fault or chain divergence occurred. The harness
+and workload now use batch 4, with one thread and unchanged budgets/assertions.
+Raw attempt evidence is retained in `attempt-1/`; the corrected harness is
+committed before retry.

@@ -270,7 +270,7 @@ def main():
                 break
             proc = spawn([args.miner, '--algo', 'tnet', '--backend', 'cpu', '--rpc', nodes[name]['rpc'],
                           '--payee', PAYEES[name], '--worker', 'r3-' + name, '--threads', '1',
-                          '--batch', '1', '--blocks', '1', '--seconds', '3'], f'miner-{name}-{before}-{attempt}')
+                          '--batch', '4', '--blocks', '1', '--seconds', '3'], f'miner-{name}-{before}-{attempt}')
             proc.wait(timeout=LIMITS['miner_seconds'])
             if proc.returncode:
                 raise RuntimeError('Miner failed')

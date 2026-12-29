@@ -1,0 +1,99 @@
+{
+  "complete": false,
+  "started_utc": "2026-12-29T19:23:56Z",
+  "limits": {
+    "wall_seconds": 240,
+    "phase_seconds": 30,
+    "miner_seconds": 10,
+    "rss_bytes": 805306368,
+    "disk_bytes": 134217728,
+    "max_height": 32,
+    "sample_seconds": 0.25
+  },
+  "checks": [
+    {
+      "check": "a starts on isolated regtest"
+    },
+    {
+      "check": "A begins at genesis"
+    }
+  ],
+  "phases": [
+    {
+      "phase": "a startup",
+      "seconds": 0.0742
+    }
+  ],
+  "commands": [
+    {
+      "label": "node-a",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/node-build/release/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "/private/tmp/requant-r3-run-20261230-1/state/a",
+        "--listen",
+        "127.0.0.1:59168",
+        "--rpc",
+        "127.0.0.1:59169",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 40712
+    },
+    {
+      "label": "miner-a-0-0",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59169",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "1",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40714
+    }
+  ],
+  "payees": {
+    "a": "1111111111111111111111111111111111111111111111111111111111111111",
+    "c": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "binary_sha256": {
+    "node": "3d0e3477733a17bd6099b141a4f70f629cb4d7aec9964035d7de4a8d67aa1fb6",
+    "miner": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+  },
+  "harness_sha256": "1695efab64b06d21dbfd1bc1709d2bae093cc5325a1355c6202dbbcf09b5e98f",
+  "resource_violation": null,
+  "error": "RuntimeError: Miner failed",
+  "elapsed_seconds": 0.3081,
+  "cleanup": {
+    "owned_pids": [
+      40712,
+      40714
+    ],
+    "all_exited": true,
+    "exit_codes": [
+      0,
+      2
+    ]
+  },
+  "resources": {
+    "peak_rss_bytes": 0,
+    "peak_disk_bytes": 0
+  }
+}
