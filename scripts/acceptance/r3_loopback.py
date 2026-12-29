@@ -278,15 +278,16 @@ def main():
         height = rpc(name, 'getinfo')['height']
         check(name + ' real miner advances chain', height >= target, before=before, after=height)
 
-    # Set inherited OS limits before starting threads; no unsafe preexec_fn.
-    process_limits()
-    signal.signal(signal.SIGTERM, timeout)
-    signal.signal(signal.SIGALRM, timeout)
-    signal.signal(signal.SIGUSR1, timeout)
-    signal.alarm(LIMITS['wall_seconds'])
-    watcher = threading.Thread(target=monitor, daemon=True)
-    watcher.start()
+    watcher = None
     try:
+        # Set inherited OS limits before starting threads; no unsafe preexec_fn.
+        process_limits()
+        signal.signal(signal.SIGTERM, timeout)
+        signal.signal(signal.SIGALRM, timeout)
+        signal.signal(signal.SIGUSR1, timeout)
+        signal.alarm(LIMITS['wall_seconds'])
+        watcher = threading.Thread(target=monitor, daemon=True)
+        watcher.start()
         start('a')
         check('A begins at genesis', rpc('a', 'getinfo')['height'] == 0)
         mine('a', 3)
@@ -351,7 +352,8 @@ def main():
     finally:
         signal.alarm(0)
         monitor_done.set()
-        watcher.join(timeout=3)
+        if watcher:
+            watcher.join(timeout=3)
         if proxy:
             proxy.close()
         for proc in processes:

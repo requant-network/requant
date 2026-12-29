@@ -87,3 +87,12 @@ locked ICU dependencies reject system Rust 1.87 (require 1.88). Forge is absent.
 See `precommit-gate.txt`. No product source was changed or rebuilt for this
 rehearsal; Python syntax validation passed. This does not claim a new full Rust
 regression run or clear those existing gate limitations.
+
+## Setup correction before the first node measurement
+
+The first launch at protocol commit `ebdba2f` was refused by the sandbox at
+`os.nice(10)`, before any child started. `attempt-0-setup.json` preserves that
+observation. Limit setup is now inside the result-recording try/finally. Retry
+requires tool-level permission for the same bounded local process; no limit,
+endpoint or acceptance criterion is weakened. The full baseline gate was not
+repeated, following the launch coordinator's instruction to reuse its failure.
