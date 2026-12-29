@@ -1,0 +1,634 @@
+{
+  "complete": true,
+  "started_utc": "2026-12-29T19:24:49Z",
+  "limits": {
+    "wall_seconds": 240,
+    "phase_seconds": 30,
+    "miner_seconds": 10,
+    "rss_bytes": 805306368,
+    "disk_bytes": 134217728,
+    "max_height": 32,
+    "sample_seconds": 0.25
+  },
+  "checks": [
+    {
+      "check": "a starts on isolated regtest"
+    },
+    {
+      "check": "A begins at genesis"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 0,
+      "after": 3
+    },
+    {
+      "check": "b starts on isolated regtest"
+    },
+    {
+      "check": "initial-b-sync: full chain, UTXO audit and balances agree",
+      "height": 3,
+      "tip": "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e"
+    },
+    {
+      "check": "c starts on isolated regtest"
+    },
+    {
+      "check": "initial-three-node-sync: full chain, UTXO audit and balances agree",
+      "height": 3,
+      "tip": "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 3,
+      "after": 7
+    },
+    {
+      "check": "a-b-during-partition: full chain, UTXO audit and balances agree",
+      "height": 7,
+      "tip": "2c0301e06399eff4202d3ac0f4f682b46fad5f84f76765184192e81c386ae450"
+    },
+    {
+      "check": "C remains live at old tip while isolated"
+    },
+    {
+      "check": "c real miner advances chain",
+      "before": 3,
+      "after": 5
+    },
+    {
+      "check": "Partition creates a shorter competing C branch"
+    },
+    {
+      "check": "C isolated fork has a positive reward before reorg"
+    },
+    {
+      "check": "partition-rejoin: full chain, UTXO audit and balances agree",
+      "height": 7,
+      "tip": "2c0301e06399eff4202d3ac0f4f682b46fad5f84f76765184192e81c386ae450"
+    },
+    {
+      "check": "C adopts A branch and removes its orphaned reward"
+    },
+    {
+      "check": "b exits cleanly"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 7,
+      "after": 9
+    },
+    {
+      "check": "b starts on isolated regtest"
+    },
+    {
+      "check": "B restart retains pre-stop tip before reconnect"
+    },
+    {
+      "check": "restart-rejoin: full chain, UTXO audit and balances agree",
+      "height": 9,
+      "tip": "5d7b172eb11dae2569456da87d1304d3968b6b446126b6c2adaa731e82adc13f"
+    },
+    {
+      "check": "b exits cleanly"
+    },
+    {
+      "check": "Backup bytes survive copy unchanged"
+    },
+    {
+      "check": "b starts on isolated regtest"
+    },
+    {
+      "check": "Restored B reports backup tip before reconnect"
+    },
+    {
+      "check": "backup-rejoin: full chain, UTXO audit and balances agree",
+      "height": 9,
+      "tip": "5d7b172eb11dae2569456da87d1304d3968b6b446126b6c2adaa731e82adc13f"
+    },
+    {
+      "check": "c real miner advances chain",
+      "before": 9,
+      "after": 10
+    },
+    {
+      "check": "final-new-block-relay: full chain, UTXO audit and balances agree",
+      "height": 10,
+      "tip": "121ca29324f11d0de9d28fde9ad58abf21503fd9131d47601f927edc7923373e"
+    },
+    {
+      "check": "Second miner contributes to final shared chain"
+    },
+    {
+      "check": "a exits cleanly"
+    },
+    {
+      "check": "b exits cleanly"
+    },
+    {
+      "check": "c exits cleanly"
+    }
+  ],
+  "phases": [
+    {
+      "phase": "a startup",
+      "seconds": 0.0555
+    },
+    {
+      "phase": "b startup",
+      "seconds": 0.0562
+    },
+    {
+      "phase": "initial-b-sync",
+      "seconds": 0.0613
+    },
+    {
+      "phase": "c startup",
+      "seconds": 0.0552
+    },
+    {
+      "phase": "initial-three-node-sync",
+      "seconds": 0.0571
+    },
+    {
+      "phase": "partition detected",
+      "seconds": 0.0006
+    },
+    {
+      "phase": "a-b-during-partition",
+      "seconds": 0.0009
+    },
+    {
+      "phase": "partition-rejoin",
+      "seconds": 0.0523
+    },
+    {
+      "phase": "b startup",
+      "seconds": 0.0561
+    },
+    {
+      "phase": "restart-rejoin",
+      "seconds": 0.0699
+    },
+    {
+      "phase": "b startup",
+      "seconds": 0.0523
+    },
+    {
+      "phase": "backup-rejoin",
+      "seconds": 0.0603
+    },
+    {
+      "phase": "final-new-block-relay",
+      "seconds": 0.0009
+    }
+  ],
+  "commands": [
+    {
+      "label": "node-a",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/node-build/release/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "/private/tmp/requant-r3-run-20261230-2/state/a",
+        "--listen",
+        "127.0.0.1:59416",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 40805
+    },
+    {
+      "label": "miner-a-0-0",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40806
+    },
+    {
+      "label": "miner-a-0-1",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40812
+    },
+    {
+      "label": "miner-a-0-2",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40817
+    },
+    {
+      "label": "node-b",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/node-build/release/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "/private/tmp/requant-r3-run-20261230-2/state/b",
+        "--listen",
+        "127.0.0.1:49253",
+        "--rpc",
+        "127.0.0.1:49254",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 40822
+    },
+    {
+      "label": "node-c",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/node-build/release/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "/private/tmp/requant-r3-run-20261230-2/state/c",
+        "--listen",
+        "127.0.0.1:49281",
+        "--rpc",
+        "127.0.0.1:49282",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 40823
+    },
+    {
+      "label": "miner-a-3-0",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40825
+    },
+    {
+      "label": "miner-a-3-1",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40830
+    },
+    {
+      "label": "miner-a-3-2",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40840
+    },
+    {
+      "label": "miner-a-3-3",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40847
+    },
+    {
+      "label": "miner-c-3-0",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:49282",
+        "--payee",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        "--worker",
+        "r3-c",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40852
+    },
+    {
+      "label": "miner-c-3-1",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:49282",
+        "--payee",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        "--worker",
+        "r3-c",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40857
+    },
+    {
+      "label": "miner-a-7-0",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40861
+    },
+    {
+      "label": "miner-a-7-1",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:59417",
+        "--payee",
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "--worker",
+        "r3-a",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40865
+    },
+    {
+      "label": "node-b",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/node-build/release/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "/private/tmp/requant-r3-run-20261230-2/state/b",
+        "--listen",
+        "127.0.0.1:65225",
+        "--rpc",
+        "127.0.0.1:65226",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 40870
+    },
+    {
+      "label": "node-b",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/node-build/release/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "/private/tmp/requant-r3-run-20261230-2/state/b-restored",
+        "--listen",
+        "127.0.0.1:65285",
+        "--rpc",
+        "127.0.0.1:65286",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 40872
+    },
+    {
+      "label": "miner-c-9-0",
+      "argv": [
+        "/private/tmp/requant-acceptance-20261228/CPPminer/build/c3/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:49282",
+        "--payee",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        "--worker",
+        "r3-c",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 40874
+    }
+  ],
+  "payees": {
+    "a": "1111111111111111111111111111111111111111111111111111111111111111",
+    "c": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "binary_sha256": {
+    "node": "3d0e3477733a17bd6099b141a4f70f629cb4d7aec9964035d7de4a8d67aa1fb6",
+    "miner": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+  },
+  "harness_sha256": "aa63cdbedf4ee26ff39c3a7c0c35fd24af835101888a17d02f8abee5271fe0ff",
+  "resource_violation": null,
+  "elapsed_seconds": 12.5011,
+  "cleanup": {
+    "owned_pids": [
+      40805,
+      40806,
+      40812,
+      40817,
+      40822,
+      40823,
+      40825,
+      40830,
+      40840,
+      40847,
+      40852,
+      40857,
+      40861,
+      40865,
+      40870,
+      40872,
+      40874
+    ],
+    "all_exited": true,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "resources": {
+    "peak_rss_bytes": 54820864,
+    "peak_disk_bytes": 5613079
+  }
+}

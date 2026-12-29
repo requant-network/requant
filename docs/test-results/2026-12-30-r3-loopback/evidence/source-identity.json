@@ -1,0 +1,16 @@
+{
+  "measurement_protocol_commit": "9891af52e83a49e181a0ae282b70ecfbc9e02b6f",
+  "original_protocol_commit": "ebdba2fef7fb7d085911273e3727d1a3e4e53e27",
+  "node_main_commit": "08b42ab1079d8350adb532f91c1e3588b0350f66",
+  "node_build_commit": "a109f694d5acea4fec857c6b4451f805f41f67f2",
+  "node_source_tree": "833f8e7c1e91a88bfdf3c4e69a5fa7bca032cd11",
+  "miner_commit": "273048fe625ea5b07237d7e31da8a0ad66a13996",
+  "node_version": "0.18.4",
+  "miner_version": "0.5-fork.13",
+  "harness_sha256": "aa63cdbedf4ee26ff39c3a7c0c35fd24af835101888a17d02f8abee5271fe0ff",
+  "binary_sha256": {
+    "node": "3d0e3477733a17bd6099b141a4f70f629cb4d7aec9964035d7de4a8d67aa1fb6",
+    "miner": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+  },
+  "build_provenance_reference": "ReQuant-Launch/c3-c4-acceptance-2026-12-28/RESULTS.md"
+}

@@ -1,0 +1,140 @@
+{
+  "a": {
+    "info": {
+      "agent": "requantd/0.18.4",
+      "bodies_in_memory": 104,
+      "chain_id": "f205097f65967dc2fcefbc6d9a55ed0f11f477b9597090c50e2fed50d2d676c1",
+      "chainwork": "0000000000000000000000000000000000000000000000000000000000000008",
+      "genesis": "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "headers": 3,
+      "height": 3,
+      "indexed_txs": 4,
+      "issued_atoms": 1199999713,
+      "known_addresses": 2,
+      "load": null,
+      "mempool": 0,
+      "mempool_bytes": 0,
+      "ml_dsa_activation_height": null,
+      "ml_dsa_active": false,
+      "network": "regtest",
+      "outbound": 0,
+      "peers": 1,
+      "snapshot_height": null,
+      "snova_activation_height": null,
+      "snova_active": false,
+      "snova_backend": null,
+      "tip": "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e",
+      "update_available": null,
+      "uploaded_bytes": 1683,
+      "uptime_s": 2,
+      "version": "0.18.4"
+    },
+    "chain": [
+      "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "88b5e6c1fa9f54a9b9604e72533eadd6ec87eff79c1037b4aebe6d53529d5918",
+      "082f26cb185b06757af4097b095bdee2acfe48f2210962cb6e1abca1b8139642",
+      "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e"
+    ],
+    "audit": {
+      "height": 3,
+      "issued_atoms": 1199999713,
+      "ok": true,
+      "tip": "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e",
+      "total_atoms": 1199999713,
+      "unclaimed_atoms": 0,
+      "utxo_hash": "9ee2f7c2341a33c1a359149f374574b5568a6fe97dbba19bd68fda7b45a4c959",
+      "utxos": 6
+    },
+    "balances": {
+      "a": {
+        "confirmed": 751999910,
+        "immature": 375999821,
+        "unconfirmed": 0
+      },
+      "c": {
+        "confirmed": 0,
+        "immature": 0,
+        "unconfirmed": 0
+      }
+    },
+    "peers": [
+      {
+        "addr": "127.0.0.1:49258",
+        "agent": "requantd/0.18.4",
+        "connected_s": 0,
+        "height": 3,
+        "listen": "127.0.0.1:49253",
+        "outbound": false
+      }
+    ]
+  },
+  "b": {
+    "info": {
+      "agent": "requantd/0.18.4",
+      "bodies_in_memory": 4,
+      "chain_id": "f205097f65967dc2fcefbc6d9a55ed0f11f477b9597090c50e2fed50d2d676c1",
+      "chainwork": "0000000000000000000000000000000000000000000000000000000000000008",
+      "genesis": "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "headers": 3,
+      "height": 3,
+      "indexed_txs": 4,
+      "issued_atoms": 1199999713,
+      "known_addresses": 2,
+      "load": null,
+      "mempool": 0,
+      "mempool_bytes": 0,
+      "ml_dsa_activation_height": null,
+      "ml_dsa_active": false,
+      "network": "regtest",
+      "outbound": 1,
+      "peers": 1,
+      "snapshot_height": null,
+      "snova_activation_height": null,
+      "snova_active": false,
+      "snova_backend": null,
+      "tip": "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e",
+      "update_available": null,
+      "uploaded_bytes": 314,
+      "uptime_s": 0,
+      "version": "0.18.4"
+    },
+    "chain": [
+      "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "88b5e6c1fa9f54a9b9604e72533eadd6ec87eff79c1037b4aebe6d53529d5918",
+      "082f26cb185b06757af4097b095bdee2acfe48f2210962cb6e1abca1b8139642",
+      "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e"
+    ],
+    "audit": {
+      "height": 3,
+      "issued_atoms": 1199999713,
+      "ok": true,
+      "tip": "3bd6cd03b7b7eaffb19605f09bb638d215bf71a4141a18e707e32dff722fe91e",
+      "total_atoms": 1199999713,
+      "unclaimed_atoms": 0,
+      "utxo_hash": "9ee2f7c2341a33c1a359149f374574b5568a6fe97dbba19bd68fda7b45a4c959",
+      "utxos": 6
+    },
+    "balances": {
+      "a": {
+        "confirmed": 751999910,
+        "immature": 375999821,
+        "unconfirmed": 0
+      },
+      "c": {
+        "confirmed": 0,
+        "immature": 0,
+        "unconfirmed": 0
+      }
+    },
+    "peers": [
+      {
+        "addr": "127.0.0.1:59416",
+        "agent": "requantd/0.18.4",
+        "connected_s": 0,
+        "height": 3,
+        "listen": "127.0.0.1:59416",
+        "outbound": true
+      }
+    ]
+  }
+}
