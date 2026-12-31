@@ -1,0 +1,20 @@
+{
+  "linux_amd64": {
+    "node_source_commit": "f1a3179bc9d30dac177c346e895ece6243046674",
+    "node_source_tree": "c33d5bdc6c2769d2f8ab2579d37b022bf75b2851",
+    "miner_source_commit": "273048fe625ea5b07237d7e31da8a0ad66a13996",
+    "miner_source_tree": "effc0822cb6f067dea77bd26b00859c16d22bfd7",
+    "binary_sha256": {
+      "node": "9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac",
+      "miner": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+    },
+    "build": {
+      "node": "Rust 1.88.0 locked release build; x86_64-unknown-linux-gnu target",
+      "miner": "CMake Release; CPU enabled; GPU and proof FFI disabled; BLAKE3 1.8.5 C sources",
+      "toolchain": "Native ARM64 Docker Debian 12 cross-build with x86_64-linux-gnu GCC",
+      "artifact_format": "ELF x86-64 PIE",
+      "runtime_libraries": ["libc.so.6", "libgcc_s.so.1", "ld-linux-x86-64.so.2", "libstdc++.so.6", "libgomp.so.1", "libm.so.6"],
+      "maximum_required_symbols": ["GLIBC_2.34", "GLIBCXX_3.4.30", "GOMP_4.5"]
+    }
+  }
+}

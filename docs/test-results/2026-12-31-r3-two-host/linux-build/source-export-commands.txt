@@ -1,0 +1,2 @@
+git -C /Users/artemiy/Documents/Codex/requant archive f1a3179bc9d30dac177c346e895ece6243046674 | tar -xf - -C /private/tmp/requant-r3-linux-build-20261231/src/requant
+git -C /private/tmp/requant-acceptance-20261228/CPPminer archive 273048fe625ea5b07237d7e31da8a0ad66a13996 | tar -xf - -C /private/tmp/requant-r3-linux-build-20261231/src/CPPminer

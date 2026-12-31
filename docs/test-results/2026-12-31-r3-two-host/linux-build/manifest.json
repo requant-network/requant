@@ -1,0 +1,109 @@
+{
+  "scope": "Pinned Linux amd64 binaries for isolated two-host ReQuant regtest rehearsal; no public node/mining loop or funds operation performed.",
+  "node": {
+    "commit": "f1a3179bc9d30dac177c346e895ece6243046674",
+    "tree": "c33d5bdc6c2769d2f8ab2579d37b022bf75b2851",
+    "source_export": "git archive",
+    "version_check": "requantd/0.18.4"
+  },
+  "miner": {
+    "commit": "273048fe625ea5b07237d7e31da8a0ad66a13996",
+    "tree": "effc0822cb6f067dea77bd26b00859c16d22bfd7",
+    "source_export": "git archive",
+    "blake3_source": "https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/",
+    "blake3_manifest": "logs/blake3-sha256.txt",
+    "proof_ffi": false,
+    "enabled_backends": [
+      "CPU"
+    ]
+  },
+  "build": {
+    "method": "ARM64 Linux container native cross compile to x86_64-unknown-linux-gnu",
+    "base_image_id": "sha256:cb3e55f4870f58146e1cb339a53262422b55578619f9b6f3b7fe8c0d40165036",
+    "base_image_repo_digests": [
+      "rust@sha256:251cec8da4689d180f124ef00024c2f83f79d9bf984e43c180a598119e326b84"
+    ],
+    "base_image_platform": "linux/arm64",
+    "rustc": "1.88.0 (6b00bc388 2025-06-23)",
+    "cargo": "1.88.0 (873a06493 2025-05-10)",
+    "gcc": "12.2.0-14cross1",
+    "cmake": "3.25.1-1",
+    "target": "x86_64-unknown-linux-gnu",
+    "glibc_sysroot": "2.36-8cross1",
+    "cpu_limit": 2,
+    "memory_bytes": 3221225472,
+    "memory_swap_bytes": 3221225472,
+    "pids_limit": 256,
+    "init": true,
+    "started_at": "2026-12-31T15:43:32.224265305Z",
+    "finished_at": "2026-12-31T15:47:23.070980343Z",
+    "exit_code": 0,
+    "oom_killed": false,
+    "command_file": "container-command.txt",
+    "build_script": "build-linux.sh",
+    "build_log": "logs/build.log"
+  },
+  "runtime": {
+    "format": "ELF 64-bit x86-64 PIE; dynamic interpreter /lib64/ld-linux-x86-64.so.2",
+    "requantd": [
+      "libgcc_s.so.1",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "requant-wallet": [
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "cppminer": [
+      "libgomp.so.1",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "maximum_required_symbol_versions": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30",
+      "GOMP": "4.5"
+    },
+    "details": "logs/runtime-dependencies.txt"
+  },
+  "verification": {
+    "exit_code": 0,
+    "script": "verify-linux.sh",
+    "log": "logs/verify.log",
+    "commands": [
+      "requantd --version",
+      "cppminer --help"
+    ],
+    "environment": "network none, read-only scratch mount/rootfs, 1 CPU, 256 MiB, copied standard x86-64 runtime loader/libraries under check-runtime",
+    "full_tests_run": false,
+    "node_or_mining_loop_started": false,
+    "wallet_invoked": false,
+    "command_file": "verification-command.txt"
+  },
+  "artifacts": {
+    "requantd": {
+      "path": "bin/requantd",
+      "sha256": "9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac",
+      "bytes": 3033992
+    },
+    "requant-wallet": {
+      "path": "bin/requant-wallet",
+      "sha256": "6fc5377fe74e5b8e7c568040e7d6a573261e7c544e5d0f2c942588049d5baf56",
+      "bytes": 4918384
+    },
+    "cppminer": {
+      "path": "bin/cppminer",
+      "sha256": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577",
+      "bytes": 682552
+    }
+  },
+  "notes": [
+    "The preliminary linux/amd64 rust:1.88.0-bookworm image pull was canceled before switching to native cross compilation.",
+    "The first docker run used the local image ID as a registry digest and failed before container creation; corrected by using the local sha256 image ID directly.",
+    "No tracked original repository files were modified."
+  ]
+}

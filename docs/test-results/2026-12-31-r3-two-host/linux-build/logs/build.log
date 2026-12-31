@@ -1,0 +1,654 @@
++ export DEBIAN_FRONTEND=noninteractive
++ DEBIAN_FRONTEND=noninteractive
++ export CARGO_BUILD_JOBS=2
++ CARGO_BUILD_JOBS=2
++ export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=x86_64-linux-gnu-gcc
++ CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=x86_64-linux-gnu-gcc
++ export CC_x86_64_unknown_linux_gnu=x86_64-linux-gnu-gcc
++ CC_x86_64_unknown_linux_gnu=x86_64-linux-gnu-gcc
++ export CXX_x86_64_unknown_linux_gnu=x86_64-linux-gnu-g++
++ CXX_x86_64_unknown_linux_gnu=x86_64-linux-gnu-g++
++ export AR_x86_64_unknown_linux_gnu=x86_64-linux-gnu-ar
++ AR_x86_64_unknown_linux_gnu=x86_64-linux-gnu-ar
++ export CARGO_TARGET_DIR=/work/node-target
++ CARGO_TARGET_DIR=/work/node-target
++ apt-get update
+Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8689 kB]
+Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [392 kB]
+Fetched 9330 kB in 6s (1623 kB/s)
+Reading package lists...
++ apt-get install -y --no-install-recommends gcc-x86-64-linux-gnu g++-x86-64-linux-gnu cmake file
+Reading package lists...
+Building dependency tree...
+Reading state information...
+file is already the newest version (1:5.44-3).
+The following additional packages will be installed:
+  binutils-x86-64-linux-gnu cmake-data cpp-12-x86-64-linux-gnu
+  cpp-x86-64-linux-gnu g++-12-x86-64-linux-gnu gcc-12-cross-base
+  gcc-12-x86-64-linux-gnu gcc-12-x86-64-linux-gnu-base libarchive13
+  libasan8-amd64-cross libatomic1-amd64-cross libc6-amd64-cross
+  libc6-dev-amd64-cross libgcc-12-dev-amd64-cross libgcc-s1-amd64-cross
+  libgomp1-amd64-cross libitm1-amd64-cross libjsoncpp25 liblsan0-amd64-cross
+  libquadmath0-amd64-cross librhash0 libstdc++-12-dev-amd64-cross
+  libstdc++6-amd64-cross libtsan2-amd64-cross libubsan1-amd64-cross libuv1
+  linux-libc-dev-amd64-cross
+Suggested packages:
+  binutils-doc cmake-doc cmake-format elpa-cmake-mode ninja-build
+  gcc-12-locales cpp-12-doc cpp-doc g++-12-multilib-x86-64-linux-gnu
+  gcc-12-doc gcc-12-multilib-x86-64-linux-gnu manpages-dev flex bison
+  gdb-x86-64-linux-gnu gcc-doc lrzip
+The following NEW packages will be installed:
+  binutils-x86-64-linux-gnu cmake cmake-data cpp-12-x86-64-linux-gnu
+  cpp-x86-64-linux-gnu g++-12-x86-64-linux-gnu g++-x86-64-linux-gnu
+  gcc-12-cross-base gcc-12-x86-64-linux-gnu gcc-12-x86-64-linux-gnu-base
+  gcc-x86-64-linux-gnu libarchive13 libasan8-amd64-cross
+  libatomic1-amd64-cross libc6-amd64-cross libc6-dev-amd64-cross
+  libgcc-12-dev-amd64-cross libgcc-s1-amd64-cross libgomp1-amd64-cross
+  libitm1-amd64-cross libjsoncpp25 liblsan0-amd64-cross
+  libquadmath0-amd64-cross librhash0 libstdc++-12-dev-amd64-cross
+  libstdc++6-amd64-cross libtsan2-amd64-cross libubsan1-amd64-cross libuv1
+  linux-libc-dev-amd64-cross
+0 upgraded, 30 newly installed, 0 to remove and 172 not upgraded.
+Need to get 64.5 MB of archives.
+After this operation, 254 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian-security bookworm-security/main arm64 libarchive13 arm64 3.6.2-1+deb12u5 [318 kB]
+Get:2 http://deb.debian.org/debian bookworm/main arm64 libjsoncpp25 arm64 1.9.5-4 [72.3 kB]
+Get:3 http://deb.debian.org/debian bookworm/main arm64 librhash0 arm64 1.4.3-3 [131 kB]
+Get:4 http://deb.debian.org/debian bookworm/main arm64 libuv1 arm64 1.44.2-1+deb12u1 [130 kB]
+Get:5 http://deb.debian.org/debian bookworm/main arm64 cmake-data all 3.25.1-1 [2026 kB]
+Get:6 http://deb.debian.org/debian bookworm/main arm64 cmake arm64 3.25.1-1 [6806 kB]
+Get:7 http://deb.debian.org/debian bookworm/main arm64 gcc-12-x86-64-linux-gnu-base arm64 12.2.0-14cross1 [37.7 kB]
+Get:8 http://deb.debian.org/debian bookworm/main arm64 cpp-12-x86-64-linux-gnu arm64 12.2.0-14cross1 [8764 kB]
+Get:9 http://deb.debian.org/debian bookworm/main arm64 cpp-x86-64-linux-gnu arm64 4:12.2.0-3 [3980 B]
+Get:10 http://deb.debian.org/debian bookworm/main arm64 binutils-x86-64-linux-gnu arm64 2.40-2 [2368 kB]
+Get:11 http://deb.debian.org/debian bookworm/main arm64 gcc-12-cross-base all 12.2.0-14cross1 [33.2 kB]
+Get:12 http://deb.debian.org/debian bookworm/main arm64 libgcc-s1-amd64-cross all 12.2.0-14cross1 [49.9 kB]
+Get:13 http://deb.debian.org/debian bookworm/main arm64 libgomp1-amd64-cross all 12.2.0-14cross1 [114 kB]
+Get:14 http://deb.debian.org/debian bookworm/main arm64 libitm1-amd64-cross all 12.2.0-14cross1 [25.5 kB]
+Get:15 http://deb.debian.org/debian bookworm/main arm64 libatomic1-amd64-cross all 12.2.0-14cross1 [9084 B]
+Get:16 http://deb.debian.org/debian bookworm/main arm64 libasan8-amd64-cross all 12.2.0-14cross1 [2194 kB]
+Get:17 http://deb.debian.org/debian bookworm/main arm64 liblsan0-amd64-cross all 12.2.0-14cross1 [968 kB]
+Get:18 http://deb.debian.org/debian bookworm/main arm64 libtsan2-amd64-cross all 12.2.0-14cross1 [2197 kB]
+Get:19 http://deb.debian.org/debian bookworm/main arm64 libc6-amd64-cross all 2.36-8cross1 [1472 kB]
+Get:20 http://deb.debian.org/debian bookworm/main arm64 libstdc++6-amd64-cross all 12.2.0-14cross1 [570 kB]
+Get:21 http://deb.debian.org/debian bookworm/main arm64 libubsan1-amd64-cross all 12.2.0-14cross1 [882 kB]
+Get:22 http://deb.debian.org/debian bookworm/main arm64 libquadmath0-amd64-cross all 12.2.0-14cross1 [144 kB]
+Get:23 http://deb.debian.org/debian bookworm/main arm64 libgcc-12-dev-amd64-cross all 12.2.0-14cross1 [2437 kB]
+Get:24 http://deb.debian.org/debian bookworm/main arm64 gcc-12-x86-64-linux-gnu arm64 12.2.0-14cross1 [17.4 MB]
+Get:25 http://deb.debian.org/debian bookworm/main arm64 linux-libc-dev-amd64-cross all 6.1.4-1cross1 [1839 kB]
+Get:26 http://deb.debian.org/debian bookworm/main arm64 libc6-dev-amd64-cross all 2.36-8cross1 [1894 kB]
+Get:27 http://deb.debian.org/debian bookworm/main arm64 libstdc++-12-dev-amd64-cross all 12.2.0-14cross1 [2027 kB]
+Get:28 http://deb.debian.org/debian bookworm/main arm64 g++-12-x86-64-linux-gnu arm64 12.2.0-14cross1 [9602 kB]
+Get:29 http://deb.debian.org/debian bookworm/main arm64 gcc-x86-64-linux-gnu arm64 4:12.2.0-3 [1472 B]
+Get:30 http://deb.debian.org/debian bookworm/main arm64 g++-x86-64-linux-gnu arm64 4:12.2.0-3 [1176 B]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 64.5 MB in 19s (3470 kB/s)
+Selecting previously unselected package libarchive13:arm64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 23273 files and directories currently installed.)
+Preparing to unpack .../00-libarchive13_3.6.2-1+deb12u5_arm64.deb ...
+Unpacking libarchive13:arm64 (3.6.2-1+deb12u5) ...
+Selecting previously unselected package libjsoncpp25:arm64.
+Preparing to unpack .../01-libjsoncpp25_1.9.5-4_arm64.deb ...
+Unpacking libjsoncpp25:arm64 (1.9.5-4) ...
+Selecting previously unselected package librhash0:arm64.
+Preparing to unpack .../02-librhash0_1.4.3-3_arm64.deb ...
+Unpacking librhash0:arm64 (1.4.3-3) ...
+Selecting previously unselected package libuv1:arm64.
+Preparing to unpack .../03-libuv1_1.44.2-1+deb12u1_arm64.deb ...
+Unpacking libuv1:arm64 (1.44.2-1+deb12u1) ...
+Selecting previously unselected package cmake-data.
+Preparing to unpack .../04-cmake-data_3.25.1-1_all.deb ...
+Unpacking cmake-data (3.25.1-1) ...
+Selecting previously unselected package cmake.
+Preparing to unpack .../05-cmake_3.25.1-1_arm64.deb ...
+Unpacking cmake (3.25.1-1) ...
+Selecting previously unselected package gcc-12-x86-64-linux-gnu-base:arm64.
+Preparing to unpack .../06-gcc-12-x86-64-linux-gnu-base_12.2.0-14cross1_arm64.deb ...
+Unpacking gcc-12-x86-64-linux-gnu-base:arm64 (12.2.0-14cross1) ...
+Selecting previously unselected package cpp-12-x86-64-linux-gnu.
+Preparing to unpack .../07-cpp-12-x86-64-linux-gnu_12.2.0-14cross1_arm64.deb ...
+Unpacking cpp-12-x86-64-linux-gnu (12.2.0-14cross1) ...
+Selecting previously unselected package cpp-x86-64-linux-gnu.
+Preparing to unpack .../08-cpp-x86-64-linux-gnu_4%3a12.2.0-3_arm64.deb ...
+Unpacking cpp-x86-64-linux-gnu (4:12.2.0-3) ...
+Selecting previously unselected package binutils-x86-64-linux-gnu.
+Preparing to unpack .../09-binutils-x86-64-linux-gnu_2.40-2_arm64.deb ...
+Unpacking binutils-x86-64-linux-gnu (2.40-2) ...
+Selecting previously unselected package gcc-12-cross-base.
+Preparing to unpack .../10-gcc-12-cross-base_12.2.0-14cross1_all.deb ...
+Unpacking gcc-12-cross-base (12.2.0-14cross1) ...
+Selecting previously unselected package libgcc-s1-amd64-cross.
+Preparing to unpack .../11-libgcc-s1-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libgcc-s1-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libgomp1-amd64-cross.
+Preparing to unpack .../12-libgomp1-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libgomp1-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libitm1-amd64-cross.
+Preparing to unpack .../13-libitm1-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libitm1-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libatomic1-amd64-cross.
+Preparing to unpack .../14-libatomic1-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libatomic1-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libasan8-amd64-cross.
+Preparing to unpack .../15-libasan8-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libasan8-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package liblsan0-amd64-cross.
+Preparing to unpack .../16-liblsan0-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking liblsan0-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libtsan2-amd64-cross.
+Preparing to unpack .../17-libtsan2-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libtsan2-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libc6-amd64-cross.
+Preparing to unpack .../18-libc6-amd64-cross_2.36-8cross1_all.deb ...
+Unpacking libc6-amd64-cross (2.36-8cross1) ...
+Selecting previously unselected package libstdc++6-amd64-cross.
+Preparing to unpack .../19-libstdc++6-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libstdc++6-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libubsan1-amd64-cross.
+Preparing to unpack .../20-libubsan1-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libubsan1-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libquadmath0-amd64-cross.
+Preparing to unpack .../21-libquadmath0-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libquadmath0-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package libgcc-12-dev-amd64-cross.
+Preparing to unpack .../22-libgcc-12-dev-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libgcc-12-dev-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package gcc-12-x86-64-linux-gnu.
+Preparing to unpack .../23-gcc-12-x86-64-linux-gnu_12.2.0-14cross1_arm64.deb ...
+Unpacking gcc-12-x86-64-linux-gnu (12.2.0-14cross1) ...
+Selecting previously unselected package linux-libc-dev-amd64-cross.
+Preparing to unpack .../24-linux-libc-dev-amd64-cross_6.1.4-1cross1_all.deb ...
+Unpacking linux-libc-dev-amd64-cross (6.1.4-1cross1) ...
+Selecting previously unselected package libc6-dev-amd64-cross.
+Preparing to unpack .../25-libc6-dev-amd64-cross_2.36-8cross1_all.deb ...
+Unpacking libc6-dev-amd64-cross (2.36-8cross1) ...
+Selecting previously unselected package libstdc++-12-dev-amd64-cross.
+Preparing to unpack .../26-libstdc++-12-dev-amd64-cross_12.2.0-14cross1_all.deb ...
+Unpacking libstdc++-12-dev-amd64-cross (12.2.0-14cross1) ...
+Selecting previously unselected package g++-12-x86-64-linux-gnu.
+Preparing to unpack .../27-g++-12-x86-64-linux-gnu_12.2.0-14cross1_arm64.deb ...
+Unpacking g++-12-x86-64-linux-gnu (12.2.0-14cross1) ...
+Selecting previously unselected package gcc-x86-64-linux-gnu.
+Preparing to unpack .../28-gcc-x86-64-linux-gnu_4%3a12.2.0-3_arm64.deb ...
+Unpacking gcc-x86-64-linux-gnu (4:12.2.0-3) ...
+Selecting previously unselected package g++-x86-64-linux-gnu.
+Preparing to unpack .../29-g++-x86-64-linux-gnu_4%3a12.2.0-3_arm64.deb ...
+Unpacking g++-x86-64-linux-gnu (4:12.2.0-3) ...
+Setting up gcc-12-cross-base (12.2.0-14cross1) ...
+Setting up linux-libc-dev-amd64-cross (6.1.4-1cross1) ...
+Setting up libarchive13:arm64 (3.6.2-1+deb12u5) ...
+Setting up libgomp1-amd64-cross (12.2.0-14cross1) ...
+Setting up libitm1-amd64-cross (12.2.0-14cross1) ...
+Setting up libuv1:arm64 (1.44.2-1+deb12u1) ...
+Setting up libatomic1-amd64-cross (12.2.0-14cross1) ...
+Setting up libquadmath0-amd64-cross (12.2.0-14cross1) ...
+Setting up libjsoncpp25:arm64 (1.9.5-4) ...
+Setting up libc6-amd64-cross (2.36-8cross1) ...
+Setting up librhash0:arm64 (1.4.3-3) ...
+Setting up cmake-data (3.25.1-1) ...
+Setting up libgcc-s1-amd64-cross (12.2.0-14cross1) ...
+Setting up gcc-12-x86-64-linux-gnu-base:arm64 (12.2.0-14cross1) ...
+Setting up binutils-x86-64-linux-gnu (2.40-2) ...
+Setting up cpp-12-x86-64-linux-gnu (12.2.0-14cross1) ...
+Setting up libstdc++6-amd64-cross (12.2.0-14cross1) ...
+Setting up cpp-x86-64-linux-gnu (4:12.2.0-3) ...
+Setting up libasan8-amd64-cross (12.2.0-14cross1) ...
+Setting up liblsan0-amd64-cross (12.2.0-14cross1) ...
+Setting up libc6-dev-amd64-cross (2.36-8cross1) ...
+Setting up libtsan2-amd64-cross (12.2.0-14cross1) ...
+Setting up libubsan1-amd64-cross (12.2.0-14cross1) ...
+Setting up cmake (3.25.1-1) ...
+Setting up libgcc-12-dev-amd64-cross (12.2.0-14cross1) ...
+Setting up libstdc++-12-dev-amd64-cross (12.2.0-14cross1) ...
+Setting up gcc-12-x86-64-linux-gnu (12.2.0-14cross1) ...
+Setting up gcc-x86-64-linux-gnu (4:12.2.0-3) ...
+Setting up g++-12-x86-64-linux-gnu (12.2.0-14cross1) ...
+Setting up g++-x86-64-linux-gnu (4:12.2.0-3) ...
+Processing triggers for libc-bin (2.36-9+deb12u10) ...
++ rustup toolchain install 1.88.0 --profile minimal --no-self-update
+info: syncing channel updates for '1.88.0-aarch64-unknown-linux-gnu'
+info: latest update on 2025-06-26, rust version 1.88.0 (6b00bc388 2025-06-23)
+info: downloading component 'cargo'
+info: downloading component 'rust-std'
+info: downloading component 'rustc'
+info: installing component 'cargo'
+info: installing component 'rust-std'
+info: installing component 'rustc'
+
+  1.88.0-aarch64-unknown-linux-gnu installed - rustc 1.88.0 (6b00bc388 2025-06-23)
+
++ rustup target add x86_64-unknown-linux-gnu --toolchain 1.88.0
+info: downloading component 'rust-std' for 'x86_64-unknown-linux-gnu'
+info: installing component 'rust-std' for 'x86_64-unknown-linux-gnu'
++ rustc +1.88.0 --version --verbose
+rustc 1.88.0 (6b00bc388 2025-06-23)
+binary: rustc
+commit-hash: 6b00bc3880198600130e1cf62b8f8a93494488cc
+commit-date: 2025-06-23
+host: aarch64-unknown-linux-gnu
+release: 1.88.0
+LLVM version: 20.1.5
++ cargo +1.88.0 --version
+cargo 1.88.0 (873a06493 2025-05-10)
++ x86_64-linux-gnu-gcc --version
+x86_64-linux-gnu-gcc (Debian 12.2.0-14) 12.2.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ cmake --version
+cmake version 3.25.1
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
++ cat /etc/os-release
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
++ sha256sum /work/src/requant/Cargo.lock
++ cargo +1.88.0 build --manifest-path /work/src/requant/Cargo.toml --locked --release --target x86_64-unknown-linux-gnu --bin requantd --bin requant-wallet
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded displaydoc v0.2.7
+  Downloaded cpufeatures v0.2.17
+  Downloaded block-buffer v0.12.1
+  Downloaded rustc_version v0.4.1
+  Downloaded bitcoin_hashes v0.14.101
+  Downloaded bitcoin-units v0.1.101
+  Downloaded arrayvec v0.7.8
+  Downloaded aead v0.5.2
+  Downloaded rpassword v7.5.5
+  Downloaded rand_core v0.6.4
+  Downloaded potential_utf v0.1.6
+  Downloaded pkcs8 v0.10.2
+  Downloaded opaque-debug v0.3.1
+  Downloaded module-lattice v0.2.4
+  Downloaded litemap v0.8.3
+  Downloaded keccak v0.1.6
+  Downloaded find-msvc-tools v0.1.14
+  Downloaded crypto-common v0.2.2
+  Downloaded cmov v0.5.4
+  Downloaded chacha20 v0.9.1
+  Downloaded bitcoin-internals v0.7.0
+  Downloaded spki v0.8.1
+  Downloaded spki v0.7.3
+  Downloaded smallvec v1.16.3
+  Downloaded signature v3.0.0
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded bitcoin-io v0.1.101
+  Downloaded ed25519 v2.2.3
+  Downloaded getrandom v0.2.15
+  Downloaded ctutils v0.4.8
+  Downloaded cipher v0.4.4
+  Downloaded base64ct v1.8.3
+  Downloaded digest v0.11.3
+  Downloaded crypto-common v0.1.7
+  Downloaded const-oid v0.10.3
+  Downloaded cfg-if v1.0.5
+  Downloaded blake2 v0.10.6
+  Downloaded block-buffer v0.10.4
+  Downloaded proc-macro2 v1.0.107
+  Downloaded cpufeatures v0.3.1
+  Downloaded rtoolbox v0.0.6
+  Downloaded zerovec-derive v0.11.6
+  Downloaded base58ck v0.1.101
+  Downloaded autocfg v1.5.1
+  Downloaded argon2 v0.5.3
+  Downloaded bitcoin-consensus-encoding v1.3.0
+  Downloaded quote v1.0.47
+  Downloaded percent-encoding v2.3.2
+  Downloaded inout v0.1.4
+  Downloaded hex_lit v0.1.1
+  Downloaded form_urlencoded v1.2.2
+  Downloaded itoa v1.0.18
+  Downloaded idna_adapter v1.2.2
+  Downloaded rand_core v0.10.1
+  Downloaded hybrid-array v0.4.15
+  Downloaded log v0.4.34
+  Downloaded poly1305 v0.8.0
+  Downloaded generic-array v0.14.7
+  Downloaded digest v0.10.7
+  Downloaded password-hash v0.5.0
+  Downloaded const-oid v0.9.6
+  Downloaded once_cell v1.21.4
+  Downloaded hex-conservative v0.2.3
+  Downloaded hex-conservative v1.3.0
+  Downloaded pkcs8 v0.11.0
+  Downloaded num-traits v0.2.19
+  Downloaded keccak v0.2.2
+  Downloaded icu_provider v2.3.1
+  Downloaded getrandom v0.4.3
+  Downloaded ml-dsa v0.1.2
+  Downloaded zeroize v1.9.1
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded tinystr v0.8.4
+  Downloaded yoke v0.8.3
+  Downloaded unicode-ident v1.0.26
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded writeable v0.6.4
+  Downloaded webpki-roots v0.26.11
+  Downloaded version_check v0.9.5
+  Downloaded untrusted v0.9.0
+  Downloaded synstructure v0.14.0
+  Downloaded sponge-cursor v0.1.0
+  Downloaded zerofrom v0.1.8
+  Downloaded yoke-derive v0.8.4
+  Downloaded utf8_iter v1.0.4
+  Downloaded universal-hash v0.5.1
+  Downloaded subtle v2.6.1
+  Downloaded zerotrie v0.2.5
+  Downloaded typenum v1.20.1
+  Downloaded zerovec v0.11.8
+  Downloaded url v2.5.8
+  Downloaded semver v1.0.28
+  Downloaded sha2 v0.10.9
+  Downloaded signature v2.2.0
+  Downloaded webpki-roots v1.0.11
+  Downloaded syn v3.0.6
+  Downloaded syn v2.0.119
+  Downloaded memchr v2.8.3
+  Downloaded idna v1.1.0
+  Downloaded ureq v2.12.1
+  Downloaded icu_collections v2.3.0
+  Downloaded ed25519-dalek v2.2.0
+  Downloaded chacha20poly1305 v0.10.1
+  Downloaded cc v1.7.0
+  Downloaded icu_properties v2.3.0
+  Downloaded icu_normalizer_data v2.3.0
+  Downloaded icu_normalizer v2.3.0
+  Downloaded ring v0.17.14
+  Downloaded icu_locale_core v2.3.0
+  Downloaded der v0.7.10
+  Downloaded libc v0.2.190
+  Downloaded bech32 v0.11.1
+  Downloaded base64 v0.22.1
+  Downloaded icu_properties_data v2.3.0
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded bitcoin v0.32.102
+  Downloaded shlex v2.0.1
+  Downloaded der v0.8.3
+  Downloaded serde_derive v1.0.229
+  Downloaded serde_core v1.0.229
+  Downloaded ryu v1.0.23
+  Downloaded rustls-pki-types v1.15.1
+  Downloaded serde v1.0.229
+  Downloaded secp256k1 v0.29.1
+  Downloaded serde_json v1.0.140
+  Downloaded sha3 v0.10.8
+  Downloaded rustls-webpki v0.103.16
+  Downloaded shake v0.1.0
+  Downloaded rustls v0.23.46
+  Downloaded secp256k1-sys v0.10.1
+   Compiling libc v0.2.190
+   Compiling proc-macro2 v1.0.107
+   Compiling cfg-if v1.0.5
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling typenum v1.20.1
+   Compiling zeroize v1.9.1
+   Compiling getrandom v0.2.15
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.6
+   Compiling rand_core v0.6.4
+   Compiling find-msvc-tools v0.1.14
+   Compiling shlex v2.0.1
+   Compiling cc v1.7.0
+   Compiling synstructure v0.14.0
+   Compiling crypto-common v0.1.7
+   Compiling subtle v2.6.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling zerovec-derive v0.11.6
+   Compiling zerofrom-derive v0.1.8
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling displaydoc v0.2.7
+   Compiling yoke v0.8.3
+   Compiling cmov v0.5.4
+   Compiling zerovec v0.11.8
+   Compiling ctutils v0.4.8
+   Compiling block-buffer v0.10.4
+   Compiling getrandom v0.4.3
+   Compiling cpufeatures v0.2.17
+   Compiling digest v0.10.7
+   Compiling hybrid-array v0.4.15
+   Compiling rand_core v0.10.1
+   Compiling tinystr v0.8.4
+   Compiling litemap v0.8.3
+   Compiling autocfg v1.5.1
+   Compiling semver v1.0.28
+   Compiling writeable v0.6.4
+   Compiling icu_locale_core v2.3.0
+   Compiling rustc_version v0.4.1
+   Compiling num-traits v0.2.19
+   Compiling crypto-common v0.2.2
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_normalizer_data v2.3.0
+   Compiling utf8_iter v1.0.4
+   Compiling const-oid v0.10.3
+   Compiling icu_properties_data v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling digest v0.11.3
+   Compiling der v0.8.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling ring v0.17.14
+   Compiling syn v2.0.119
+   Compiling serde_core v1.0.229
+   Compiling bitcoin-io v0.1.101
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling spki v0.8.1
+   Compiling sponge-cursor v0.1.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling keccak v0.2.2
+   Compiling signature v2.2.0
+   Compiling serde v1.0.229
+   Compiling smallvec v1.16.3
+   Compiling arrayvec v0.7.8
+   Compiling hex-conservative v0.2.3
+   Compiling icu_normalizer v2.3.0
+   Compiling ed25519 v2.2.3
+   Compiling shake v0.1.0
+   Compiling icu_properties v2.3.0
+   Compiling module-lattice v0.2.4
+   Compiling pkcs8 v0.11.0
+   Compiling signature v3.0.0
+   Compiling sha2 v0.10.9
+   Compiling requant-consensus v0.1.0 (/work/src/requant/crates/consensus)
+   Compiling secp256k1-sys v0.10.1
+   Compiling serde_json v1.0.140
+   Compiling untrusted v0.9.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling ml-dsa v0.1.2
+   Compiling bitcoin_hashes v0.14.101
+   Compiling idna_adapter v1.2.2
+   Compiling inout v0.1.4
+   Compiling hex_lit v0.1.1
+   Compiling itoa v1.0.18
+   Compiling rustls v0.23.46
+   Compiling percent-encoding v2.3.2
+   Compiling ryu v1.0.23
+   Compiling tnet v1.0.0 (/work/src/requant/crates/tnet)
+   Compiling memchr v2.8.3
+   Compiling form_urlencoded v1.2.2
+   Compiling cipher v0.4.4
+   Compiling idna v1.1.0
+   Compiling rustls-webpki v0.103.16
+   Compiling webpki-roots v1.0.11
+   Compiling universal-hash v0.5.1
+   Compiling opaque-debug v0.3.1
+   Compiling base64ct v1.8.3
+   Compiling bitcoin v0.32.102
+   Compiling log v0.4.34
+   Compiling once_cell v1.21.4
+   Compiling password-hash v0.5.0
+   Compiling poly1305 v0.8.0
+   Compiling webpki-roots v0.26.11
+   Compiling secp256k1 v0.29.1
+   Compiling requant-node v0.18.4 (/work/src/requant/crates/node)
+   Compiling url v2.5.8
+   Compiling chacha20 v0.9.1
+   Compiling base58ck v0.1.101
+   Compiling blake2 v0.10.6
+   Compiling aead v0.5.2
+   Compiling rtoolbox v0.0.6
+   Compiling bitcoin-units v0.1.101
+   Compiling bech32 v0.11.1
+   Compiling keccak v0.1.6
+   Compiling base64 v0.22.1
+   Compiling ureq v2.12.1
+   Compiling sha3 v0.10.8
+   Compiling rpassword v7.5.5
+   Compiling chacha20poly1305 v0.10.1
+   Compiling argon2 v0.5.3
+   Compiling requant-wallet v0.10.0 (/work/src/requant/crates/wallet)
+    Finished `release` profile [optimized] target(s) in 1m 21s
++ cp /work/node-target/x86_64-unknown-linux-gnu/release/requantd /work/bin/requantd
++ cp /work/node-target/x86_64-unknown-linux-gnu/release/requant-wallet /work/bin/requant-wallet
++ mkdir -p /work/src/CPPminer/third_party/blake3
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 28945  100 28945    0     0  30146      0 --:--:-- --:--:-- --:--:-- 30119
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3.h https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3.h
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  2923  100  2923    0     0   3433      0 --:--:-- --:--:-- --:--:--  3430
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_dispatch.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_dispatch.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  9189  100  9189    0     0   9699      0 --:--:-- --:--:-- --:--:--  9693
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_portable.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_portable.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  5889  100  5889    0     0   5572      0  0:00:01  0:00:01 --:--:--  5576
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_impl.h https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_impl.h
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 12054  100 12054    0     0  11242      0  0:00:01  0:00:01 --:--:-- 11244
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_sse2.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_sse2.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0100 21005  100 21005    0     0   6997      0  0:00:03  0:00:03 --:--:--  6999
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_sse41.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_sse41.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 20813  100 20813    0     0  20065      0  0:00:01  0:00:01 --:--:-- 20070
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_avx2.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_avx2.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 12452  100 12452    0     0  12727      0 --:--:-- --:--:-- --:--:-- 12719
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_avx512.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_avx512.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 54592  100 54592    0     0  45523      0  0:00:01  0:00:01 --:--:-- 45531
++ for f in blake3.c blake3.h blake3_dispatch.c blake3_portable.c blake3_impl.h blake3_sse2.c blake3_sse41.c blake3_avx2.c blake3_avx512.c blake3_neon.c
++ curl -fSL --retry 3 --connect-timeout 20 --max-time 120 -o /work/src/CPPminer/third_party/blake3/blake3_neon.c https://raw.githubusercontent.com/BLAKE3-team/BLAKE3/1.8.5/c/blake3_neon.c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 13892  100 13892    0     0  15041      0 --:--:-- --:--:-- --:--:-- 15034
++ sha256sum /work/src/CPPminer/third_party/blake3/blake3.c /work/src/CPPminer/third_party/blake3/blake3.h /work/src/CPPminer/third_party/blake3/blake3_avx2.c /work/src/CPPminer/third_party/blake3/blake3_avx512.c /work/src/CPPminer/third_party/blake3/blake3_dispatch.c /work/src/CPPminer/third_party/blake3/blake3_impl.h /work/src/CPPminer/third_party/blake3/blake3_neon.c /work/src/CPPminer/third_party/blake3/blake3_portable.c /work/src/CPPminer/third_party/blake3/blake3_sse2.c /work/src/CPPminer/third_party/blake3/blake3_sse41.c
++ cmake -S /work/src/CPPminer -B /work/miner-build -DCMAKE_TOOLCHAIN_FILE=/work/cross-toolchain.cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCP_ENABLE_CPU=ON -DCP_ENABLE_CUDA=OFF -DCP_ENABLE_OPENCL=OFF -DCP_ENABLE_ONEDNN=OFF -DCP_ENABLE_WGPU=OFF -DCP_ENABLE_CUBLAS=OFF -DCP_ENABLE_ESIMD=OFF -DCP_PROOF_FFI=OFF
+-- The CXX compiler identification is GNU 12.2.0
+-- The C compiler identification is GNU 12.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/x86_64-linux-gnu-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/x86_64-linux-gnu-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- cp_proof_ffi: disabled (CP_PROOF_FFI=OFF); using proof stub
+-- Found OpenMP_C: -fopenmp (found version "4.5") 
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5")  
+-- CPPminer backends: CPU=ON CUDA=OFF OpenCL=OFF OneDNN=OFF WGPU=OFF CUBLAS=OFF
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /work/miner-build
++ cmake --build /work/miner-build --parallel 2 --target cppminer
+[  2%] Building CXX object CMakeFiles/cp_qpow_avx2.dir/src/qpow/cpu/simd_avx2.cpp.o
+[  2%] Built target cp_qpow_avx2
+[  6%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_util.cpp.o
+[  6%] Building CXX object CMakeFiles/cppminer.dir/src/common/main.cpp.o
+[  8%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_json_frame.cpp.o
+[ 11%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_pool.cpp.o
+[ 13%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_tcp.cpp.o
+[ 15%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_job_ctrl.cpp.o
+[ 17%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_mine.cpp.o
+[ 20%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_fee.cpp.o
+[ 22%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_algo.cpp.o
+[ 24%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_miner_control.cpp.o
+[ 26%] Building CXX object CMakeFiles/cppminer.dir/src/tnet/cp_tnet.cpp.o
+[ 28%] Building CXX object CMakeFiles/cppminer.dir/src/tnet/cp_tnet_net.cpp.o
+[ 31%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_qpow_pool.cpp.o
+[ 33%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_qpow_mine.cpp.o
+[ 35%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_share_queue.cpp.o
+[ 37%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_state.cpp.o
+[ 40%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_api.cpp.o
+[ 42%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_worker.cpp.o
+[ 44%] Building C object CMakeFiles/cppminer.dir/src/common/cp_noise.c.o
+[ 46%] Building CXX object CMakeFiles/cppminer.dir/src/qpow/cpu/miner.cpp.o
+[ 48%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3.c.o
+[ 51%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3_dispatch.c.o
+[ 53%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3_portable.c.o
+[ 55%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3_sse2.c.o
+[ 57%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3_sse41.c.o
+[ 60%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3_avx2.c.o
+[ 62%] Building C object CMakeFiles/cppminer.dir/third_party/blake3/blake3_avx512.c.o
+[ 64%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/cp_cpu_worker.cpp.o
+[ 66%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/cp_cpu_affinity.cpp.o
+[ 68%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor.cpp.o
+[ 71%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_cpu_features.cpp.o
+[ 73%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_neon.cpp.o
+[ 75%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_dotprod.cpp.o
+[ 77%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_i8mm.cpp.o
+[ 80%] Building CXX object CMakeFiles/cppminer.dir/src/tnet/cp_tnet_cpu.cpp.o
+[ 82%] Building CXX object CMakeFiles/cppminer.dir/src/tnet/cp_tnet_cpu_dotprod.cpp.o
+[ 84%] Building CXX object CMakeFiles/cppminer.dir/src/tnet/cp_tnet_cpu_i8mm.cpp.o
+[ 86%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_avx512vnni.cpp.o
+[ 88%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_avx512bw.cpp.o
+[ 91%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_avxvnni.cpp.o
+[ 93%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_avx2.cpp.o
+[ 95%] Building CXX object CMakeFiles/cppminer.dir/src/cpu/gemm/case33_gemm_xor_ssse3.cpp.o
+[ 97%] Building CXX object CMakeFiles/cppminer.dir/src/common/cp_proof_stub.cpp.o
+[100%] Linking CXX executable cppminer
+[100%] Built target cppminer
++ cp /work/miner-build/cppminer /work/bin/cppminer
++ file /work/bin/cppminer /work/bin/requant-wallet /work/bin/requantd
+/work/bin/cppminer:       ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=a0aa3557d4c28c16b00e7372185e7d0d2d14bb07, for GNU/Linux 3.2.0, not stripped
+/work/bin/requant-wallet: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=5950bc780a5e80167964c14a24f1e333fb63eaae, for GNU/Linux 3.2.0, not stripped
+/work/bin/requantd:       ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=ad485d076cd6ec3b955f119d523d4c10c50b8d66, for GNU/Linux 3.2.0, not stripped
++ sha256sum /work/bin/cppminer /work/bin/requant-wallet /work/bin/requantd
++ for f in /work/bin/*
++ x86_64-linux-gnu-readelf -d /work/bin/cppminer
++ x86_64-linux-gnu-readelf --version-info /work/bin/cppminer
++ for f in /work/bin/*
++ x86_64-linux-gnu-readelf -d /work/bin/requant-wallet
++ x86_64-linux-gnu-readelf --version-info /work/bin/requant-wallet
++ for f in /work/bin/*
++ x86_64-linux-gnu-readelf -d /work/bin/requantd
++ x86_64-linux-gnu-readelf --version-info /work/bin/requantd
++ printf 'success\n'

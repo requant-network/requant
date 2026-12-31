@@ -1,0 +1,5 @@
+# Runtime libraries copied from the stopped build container into scratch:
+# /usr/x86_64-linux-gnu/lib/{ld-linux-x86-64.so.2,libc.so.6,libgcc_s.so.1,libm.so.6,libstdc++.so.6,libgomp.so.1}
+# docker cp -L follows each shared library symlink.
+docker run --rm --init --network none --read-only --cap-drop ALL --security-opt no-new-privileges --cpus=1 --memory=256m --memory-swap=256m --pids-limit=32 --mount type=bind,src=/private/tmp/requant-r3-linux-build-20261231,dst=/work,readonly --workdir /work sha256:cb3e55f4870f58146e1cb339a53262422b55578619f9b6f3b7fe8c0d40165036 /bin/bash /work/verify-linux.sh > /private/tmp/requant-r3-linux-build-20261231/logs/verify.log 2>&1
+# Outcome: exit 0. No mining or node service was started.
