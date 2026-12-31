@@ -1,0 +1,4 @@
+{
+  "exit_code": 2,
+  "message": "tar: output: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n"
+}

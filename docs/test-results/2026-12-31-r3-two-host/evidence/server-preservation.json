@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "before": "2026-12-31T15:43:01.372725+00:00",
+  "after": "2026-12-31T15:57:01.045184+00:00",
+  "checks": {
+    "services_identical": true,
+    "container_identities_identical": true,
+    "production_node_identity_identical": true,
+    "coordinator_api_200_before_after": true
+  },
+  "services": 5,
+  "containers": 22
+}

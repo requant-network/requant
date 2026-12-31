@@ -1,0 +1,6 @@
+{
+  "temporary_directory_removed": true,
+  "service_started": false,
+  "node_or_miner_started": false,
+  "reason": "runtime preflight missing libgomp; retained diagnostic before removing owned uploads"
+}

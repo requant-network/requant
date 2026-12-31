@@ -1,0 +1,132 @@
+{
+  "a": {
+    "info": {
+      "agent": "requantd/0.18.4",
+      "bodies_in_memory": 228,
+      "chain_id": "f205097f65967dc2fcefbc6d9a55ed0f11f477b9597090c50e2fed50d2d676c1",
+      "chainwork": "0000000000000000000000000000000000000000000000000000000000000010",
+      "genesis": "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "headers": 7,
+      "height": 7,
+      "indexed_txs": 8,
+      "issued_atoms": 2799997994,
+      "known_addresses": 2,
+      "load": null,
+      "mempool": 0,
+      "mempool_bytes": 0,
+      "ml_dsa_activation_height": null,
+      "ml_dsa_active": false,
+      "network": "regtest",
+      "outbound": 0,
+      "peers": 0,
+      "snapshot_height": null,
+      "snova_activation_height": null,
+      "snova_active": false,
+      "snova_backend": null,
+      "tip": "d0677fa53581de618e4e76307c5ed3457c363dcf79d264df3ae448fead6a8e5c",
+      "update_available": null,
+      "uploaded_bytes": 1683,
+      "uptime_s": 15,
+      "version": "0.18.4"
+    },
+    "chain": [
+      "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "399901418f3ce5279c5858c939cb1b7a99acd1bfef373329c73f2f6cdc3a8963",
+      "1a081b4288ea3da234c291d664d1df7b28d12b0065dd6ee0d59f0bb711839356",
+      "5e7d2c8e6ed29e71ad9e70d1f93a47921515d5f4867773723a835a3248f594ea",
+      "87fdb628cabf45cb5432509467dd158522141709437c5ec50be83b48a642b375",
+      "652c1347a038bcee40b3316fda63b1a333d30d4dafe8ef68c1f6cd9dd1585ab3",
+      "46368de248002b9ac773ea79e23ab0bce450db817e27a68cb6171352a57f9fa5",
+      "d0677fa53581de618e4e76307c5ed3457c363dcf79d264df3ae448fead6a8e5c"
+    ],
+    "audit": {
+      "height": 7,
+      "issued_atoms": 2799997994,
+      "ok": true,
+      "tip": "d0677fa53581de618e4e76307c5ed3457c363dcf79d264df3ae448fead6a8e5c",
+      "total_atoms": 2799997994,
+      "unclaimed_atoms": 0,
+      "utxo_hash": "baf2af3b9f23ad44235e920082da43c0e645095ed9e8005bdf7dd6e70e9023e8",
+      "utxos": 14
+    },
+    "balances": {
+      "a": {
+        "confirmed": 2255998655,
+        "immature": 375999462,
+        "unconfirmed": 0
+      },
+      "c": {
+        "confirmed": 0,
+        "immature": 0,
+        "unconfirmed": 0
+      }
+    },
+    "peers": []
+  },
+  "c": {
+    "info": {
+      "agent": "requantd/0.18.4",
+      "bodies_in_memory": 45,
+      "chain_id": "f205097f65967dc2fcefbc6d9a55ed0f11f477b9597090c50e2fed50d2d676c1",
+      "chainwork": "000000000000000000000000000000000000000000000000000000000000000c",
+      "genesis": "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "headers": 5,
+      "height": 5,
+      "indexed_txs": 6,
+      "issued_atoms": 1999999044,
+      "known_addresses": 2,
+      "load": {
+        "busy": false,
+        "cpu_per_core": 0.91,
+        "memory_free": 0.39756536907032547
+      },
+      "mempool": 0,
+      "mempool_bytes": 0,
+      "ml_dsa_activation_height": null,
+      "ml_dsa_active": false,
+      "network": "regtest",
+      "outbound": 0,
+      "peers": 0,
+      "snapshot_height": null,
+      "snova_activation_height": null,
+      "snova_active": false,
+      "snova_backend": null,
+      "tip": "9d844de87a2a68af69071ccc617a2ed9f06de5ee7a4dd464f7fbd13b37278e6a",
+      "update_available": null,
+      "uploaded_bytes": 409,
+      "uptime_s": 11,
+      "version": "0.18.4"
+    },
+    "chain": [
+      "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "399901418f3ce5279c5858c939cb1b7a99acd1bfef373329c73f2f6cdc3a8963",
+      "1a081b4288ea3da234c291d664d1df7b28d12b0065dd6ee0d59f0bb711839356",
+      "5e7d2c8e6ed29e71ad9e70d1f93a47921515d5f4867773723a835a3248f594ea",
+      "8df4c6762d8ed954e2a0ccad959edf43a12bb83f45ac648611a0e90d2d48cb34",
+      "9d844de87a2a68af69071ccc617a2ed9f06de5ee7a4dd464f7fbd13b37278e6a"
+    ],
+    "audit": {
+      "height": 5,
+      "issued_atoms": 1999999044,
+      "ok": true,
+      "tip": "9d844de87a2a68af69071ccc617a2ed9f06de5ee7a4dd464f7fbd13b37278e6a",
+      "total_atoms": 1999999044,
+      "unclaimed_atoms": 0,
+      "utxo_hash": "53a58465b8af05565e558c99986d2f758e5c7940351bd43c0a781d485346f4dc",
+      "utxos": 10
+    },
+    "balances": {
+      "a": {
+        "confirmed": 1127999731,
+        "immature": 0,
+        "unconfirmed": 0
+      },
+      "c": {
+        "confirmed": 375999731,
+        "immature": 375999641,
+        "unconfirmed": 0
+      }
+    },
+    "peers": []
+  }
+}

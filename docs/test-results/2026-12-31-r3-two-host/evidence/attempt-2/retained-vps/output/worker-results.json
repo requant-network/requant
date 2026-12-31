@@ -1,0 +1,185 @@
+{
+  "complete": true,
+  "started_utc": "2026-12-31T15:55:22Z",
+  "commands": [
+    {
+      "label": "node",
+      "argv": [
+        "<VPS_ATTEMPT_2_ROOT>/bin/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "<VPS_ATTEMPT_2_ROOT>/output/state/node",
+        "--listen",
+        "127.0.0.1:53117",
+        "--rpc",
+        "127.0.0.1:48721",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 2364704
+    },
+    {
+      "label": "miner-c-3-0",
+      "argv": [
+        "<VPS_ATTEMPT_2_ROOT>/bin/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:48721",
+        "--payee",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        "--worker",
+        "r3-two-host-c",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 2365087
+    },
+    {
+      "label": "miner-c-3-1",
+      "argv": [
+        "<VPS_ATTEMPT_2_ROOT>/bin/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:48721",
+        "--payee",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        "--worker",
+        "r3-two-host-c",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 2365472
+    },
+    {
+      "label": "node",
+      "argv": [
+        "<VPS_ATTEMPT_2_ROOT>/bin/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "<VPS_ATTEMPT_2_ROOT>/output/state/node",
+        "--listen",
+        "127.0.0.1:53117",
+        "--rpc",
+        "127.0.0.1:48721",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 2366518
+    },
+    {
+      "label": "node",
+      "argv": [
+        "<VPS_ATTEMPT_2_ROOT>/bin/requantd",
+        "--network",
+        "regtest",
+        "--datadir",
+        "<VPS_ATTEMPT_2_ROOT>/output/state/restored",
+        "--listen",
+        "127.0.0.1:53117",
+        "--rpc",
+        "127.0.0.1:48721",
+        "--no-discover",
+        "--threads",
+        "1"
+      ],
+      "pid": 2366713
+    },
+    {
+      "label": "miner-c-9-0",
+      "argv": [
+        "<VPS_ATTEMPT_2_ROOT>/bin/cppminer",
+        "--algo",
+        "tnet",
+        "--backend",
+        "cpu",
+        "--rpc",
+        "127.0.0.1:48721",
+        "--payee",
+        "2222222222222222222222222222222222222222222222222222222222222222",
+        "--worker",
+        "r3-two-host-c",
+        "--threads",
+        "1",
+        "--batch",
+        "4",
+        "--blocks",
+        "1",
+        "--seconds",
+        "3"
+      ],
+      "pid": 2366843
+    }
+  ],
+  "resource_violation": null,
+  "limits": {
+    "wall_seconds": 600,
+    "phase_seconds": 60,
+    "miner_seconds": 20,
+    "disk_bytes": 134217728,
+    "file_bytes": 33554432,
+    "max_height": 32,
+    "sample_seconds": 0.25,
+    "rss_bytes": 536870912
+  },
+  "host": {
+    "hostname": "<VPS_HOST>",
+    "system": "Linux",
+    "machine": "x86_64",
+    "release": "6.8.0-155-generic"
+  },
+  "binary_sha256": {
+    "node": "9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac",
+    "miner": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+  },
+  "runtime_library_sha256": {
+    "libgomp.so.1": "398bac9edf956001e057257aef379800115f7e46cb70953efb675ce0c4d62120"
+  },
+  "worker_sha256": "718dd4bab39e76a0084c15af01ef699f729e8ec2c115bd2b3b6d736f730da6ae",
+  "loopback_helper_sha256": "aa63cdbedf4ee26ff39c3a7c0c35fd24af835101888a17d02f8abee5271fe0ff",
+  "elapsed_seconds": 32.2348,
+  "cleanup": {
+    "owned_pids": [
+      2364704,
+      2365087,
+      2365472,
+      2366518,
+      2366713,
+      2366843
+    ],
+    "all_exited": true,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "resources": {
+    "peak_rss_bytes": 41119744,
+    "peak_disk_bytes": 155798
+  }
+}

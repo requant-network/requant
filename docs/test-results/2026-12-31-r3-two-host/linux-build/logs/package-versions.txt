@@ -1,0 +1,6 @@
+cmake	3.25.1-1
+g++-12-x86-64-linux-gnu	12.2.0-14cross1
+gcc-12-x86-64-linux-gnu	12.2.0-14cross1
+libc6-amd64-cross	2.36-8cross1
+libgomp1-amd64-cross	12.2.0-14cross1
+libstdc++6-amd64-cross	12.2.0-14cross1

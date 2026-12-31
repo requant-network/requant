@@ -1,0 +1,20 @@
+{
+  "BUILD.md": "c916452add38782baece85f21b6665a80487e1b9af445cb707a3960cab886b2e",
+  "manifest.json": "229a07b1f79881d5e7f8eefb40fc752705cc21da8caab5f5d9eefdac35e9eb47",
+  "SHA256SUMS": "64ee058d352b391687ca6752f116091b37df61667fe1d430f261dd5b3affeb44",
+  "build-linux.sh": "9567ea96dfd600d62206abde06db534e72da785cbc40eef15183a4fc109e0ef0",
+  "cross-toolchain.cmake": "d88a7c1e701dd042b8e9bb7fa89dc287f8af67cffcc80592d582480e2d61f19c",
+  "verify-linux.sh": "660c85a5f187efc81f4613212b2b6b009137611863eb6d24b7867c6207a7a8ed",
+  "source-export-commands.txt": "3cfa9f7de0dcec4b328d162c28faf63c0054ba3d0c398969deada693718b251a",
+  "container-command.txt": "29c6a3cad79bad91a8c89b372d3af721628ec05ff200a4515569225bc4e9b63f",
+  "verification-command.txt": "2cef9ecfeb4d532ec378eb54f32fb4c8d20349db93b814a709d9e1c95cfb1e58",
+  "logs/node-source.txt": "cf1e392fab64a1edcac2a74bdfc6c666ebc1380f97f0b932b252b95ab153d316",
+  "logs/miner-source.txt": "15fd637a8d36810eb4ed71310bacafc67b96ec611dc3365ca6a7f524abb3fbba",
+  "logs/blake3-sha256.txt": "0dab9292c6f5d180ba8425850e1975852d63ef2f2c8a6960c9527f6ebecad103",
+  "logs/build-SHA256SUMS": "0cd7bcc7d884586ee71abd445699ff088273473592a5bbf5c9de01247ed87607",
+  "logs/lock-sha256.txt": "44afdf5a469c70ac7b406ba143c7a94a4f5b1ed106172003afeaf021a89be6cb",
+  "logs/package-versions.txt": "8d9127452f3c07754a8c8c032bc58c7ccb3f033970e96aafc368920569e236f2",
+  "logs/runtime-dependencies.txt": "922c54b2172cdded8849b2c0128f276f54fe0482cd19a43056a642d320246b47",
+  "logs/verify.log": "2d2c45039583f42923b538ce20856c822ca49418d2fcd5fbbea7142e7e6e7fff",
+  "logs/build.log": "8c3d2b3948fcd2a50e12934ef9c6b97686256905cad0ad3e214d240a64294825"
+}

@@ -1,0 +1,6 @@
+{
+  "stage": "runtime-library preflight",
+  "passed": false,
+  "error": "libgomp.so.1 not found",
+  "node_or_miner_started": false
+}

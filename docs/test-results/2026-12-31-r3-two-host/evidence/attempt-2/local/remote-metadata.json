@@ -1,0 +1,31 @@
+{
+  "complete": false,
+  "started_utc": "2026-12-31T15:55:22Z",
+  "commands": [],
+  "resource_violation": null,
+  "limits": {
+    "wall_seconds": 600,
+    "phase_seconds": 60,
+    "miner_seconds": 20,
+    "disk_bytes": 134217728,
+    "file_bytes": 33554432,
+    "max_height": 32,
+    "sample_seconds": 0.25,
+    "rss_bytes": 536870912
+  },
+  "host": {
+    "hostname": "<VPS_HOST>",
+    "system": "Linux",
+    "machine": "x86_64",
+    "release": "6.8.0-155-generic"
+  },
+  "binary_sha256": {
+    "node": "9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac",
+    "miner": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+  },
+  "runtime_library_sha256": {
+    "libgomp.so.1": "398bac9edf956001e057257aef379800115f7e46cb70953efb675ce0c4d62120"
+  },
+  "worker_sha256": "718dd4bab39e76a0084c15af01ef699f729e8ec2c115bd2b3b6d736f730da6ae",
+  "loopback_helper_sha256": "aa63cdbedf4ee26ff39c3a7c0c35fd24af835101888a17d02f8abee5271fe0ff"
+}

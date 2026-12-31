@@ -1,0 +1,1 @@
+docker run --name requant-r3-linux-build-20261231 --detach --init --platform linux/arm64 --cpus=2 --memory=3g --memory-swap=3g --pids-limit=256 --mount type=bind,src=/private/tmp/requant-r3-linux-build-20261231,dst=/work --workdir /work sha256:cb3e55f4870f58146e1cb339a53262422b55578619f9b6f3b7fe8c0d40165036 /bin/bash -c '/work/build-linux.sh > /work/logs/build.log 2>&1'

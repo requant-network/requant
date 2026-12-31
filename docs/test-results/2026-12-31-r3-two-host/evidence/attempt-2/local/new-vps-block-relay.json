@@ -1,0 +1,158 @@
+{
+  "a": {
+    "info": {
+      "agent": "requantd/0.18.4",
+      "bodies_in_memory": 310,
+      "chain_id": "f205097f65967dc2fcefbc6d9a55ed0f11f477b9597090c50e2fed50d2d676c1",
+      "chainwork": "0000000000000000000000000000000000000000000000000000000000000016",
+      "genesis": "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "headers": 10,
+      "height": 10,
+      "indexed_txs": 11,
+      "issued_atoms": 3999995704,
+      "known_addresses": 2,
+      "load": null,
+      "mempool": 0,
+      "mempool_bytes": 0,
+      "ml_dsa_activation_height": null,
+      "ml_dsa_active": false,
+      "network": "regtest",
+      "outbound": 1,
+      "peers": 1,
+      "snapshot_height": null,
+      "snova_activation_height": null,
+      "snova_active": false,
+      "snova_backend": null,
+      "tip": "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36",
+      "update_available": null,
+      "uploaded_bytes": 7485,
+      "uptime_s": 29,
+      "version": "0.18.4"
+    },
+    "chain": [
+      "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "399901418f3ce5279c5858c939cb1b7a99acd1bfef373329c73f2f6cdc3a8963",
+      "1a081b4288ea3da234c291d664d1df7b28d12b0065dd6ee0d59f0bb711839356",
+      "5e7d2c8e6ed29e71ad9e70d1f93a47921515d5f4867773723a835a3248f594ea",
+      "87fdb628cabf45cb5432509467dd158522141709437c5ec50be83b48a642b375",
+      "652c1347a038bcee40b3316fda63b1a333d30d4dafe8ef68c1f6cd9dd1585ab3",
+      "46368de248002b9ac773ea79e23ab0bce450db817e27a68cb6171352a57f9fa5",
+      "d0677fa53581de618e4e76307c5ed3457c363dcf79d264df3ae448fead6a8e5c",
+      "5ed7514c03059cc95f4836c9aabb40d28b57b62e95951a341ec8f627aa986bc4",
+      "39964c4977bfb0614c4faad3a1f3a8acbfbb93c8fed269a14dbe2a7d4105303c",
+      "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36"
+    ],
+    "audit": {
+      "height": 10,
+      "issued_atoms": 3999995704,
+      "ok": true,
+      "tip": "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36",
+      "total_atoms": 3999995704,
+      "unclaimed_atoms": 0,
+      "utxo_hash": "64996ef70423f6991e2b868eabe6637f9574734f9efa63505321076df05489c8",
+      "utxos": 18
+    },
+    "balances": {
+      "a": {
+        "confirmed": 3407996727,
+        "immature": 0,
+        "unconfirmed": 0
+      },
+      "c": {
+        "confirmed": 0,
+        "immature": 399999141,
+        "unconfirmed": 0
+      }
+    },
+    "peers": [
+      {
+        "addr": "127.0.0.1:63435",
+        "agent": "requantd/0.18.4",
+        "connected_s": 4,
+        "height": 10,
+        "listen": "127.0.0.1:63435",
+        "outbound": true
+      }
+    ]
+  },
+  "c": {
+    "info": {
+      "agent": "requantd/0.18.4",
+      "bodies_in_memory": 24,
+      "chain_id": "f205097f65967dc2fcefbc6d9a55ed0f11f477b9597090c50e2fed50d2d676c1",
+      "chainwork": "0000000000000000000000000000000000000000000000000000000000000016",
+      "genesis": "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "headers": 10,
+      "height": 10,
+      "indexed_txs": 11,
+      "issued_atoms": 3999995704,
+      "known_addresses": 2,
+      "load": {
+        "busy": false,
+        "cpu_per_core": 0.85,
+        "memory_free": 0.4022952062515065
+      },
+      "mempool": 0,
+      "mempool_bytes": 0,
+      "ml_dsa_activation_height": null,
+      "ml_dsa_active": false,
+      "network": "regtest",
+      "outbound": 0,
+      "peers": 1,
+      "snapshot_height": 7,
+      "snova_activation_height": null,
+      "snova_active": false,
+      "snova_backend": null,
+      "tip": "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36",
+      "update_available": null,
+      "uploaded_bytes": 8504,
+      "uptime_s": 3,
+      "version": "0.18.4"
+    },
+    "chain": [
+      "2df3497ed455488aa73238bcacc64840611dec30f782648671aa428cde2f3c40",
+      "399901418f3ce5279c5858c939cb1b7a99acd1bfef373329c73f2f6cdc3a8963",
+      "1a081b4288ea3da234c291d664d1df7b28d12b0065dd6ee0d59f0bb711839356",
+      "5e7d2c8e6ed29e71ad9e70d1f93a47921515d5f4867773723a835a3248f594ea",
+      "87fdb628cabf45cb5432509467dd158522141709437c5ec50be83b48a642b375",
+      "652c1347a038bcee40b3316fda63b1a333d30d4dafe8ef68c1f6cd9dd1585ab3",
+      "46368de248002b9ac773ea79e23ab0bce450db817e27a68cb6171352a57f9fa5",
+      "d0677fa53581de618e4e76307c5ed3457c363dcf79d264df3ae448fead6a8e5c",
+      "5ed7514c03059cc95f4836c9aabb40d28b57b62e95951a341ec8f627aa986bc4",
+      "39964c4977bfb0614c4faad3a1f3a8acbfbb93c8fed269a14dbe2a7d4105303c",
+      "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36"
+    ],
+    "audit": {
+      "height": 10,
+      "issued_atoms": 3999995704,
+      "ok": true,
+      "tip": "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36",
+      "total_atoms": 3999995704,
+      "unclaimed_atoms": 0,
+      "utxo_hash": "64996ef70423f6991e2b868eabe6637f9574734f9efa63505321076df05489c8",
+      "utxos": 18
+    },
+    "balances": {
+      "a": {
+        "confirmed": 3407996727,
+        "immature": 0,
+        "unconfirmed": 0
+      },
+      "c": {
+        "confirmed": 0,
+        "immature": 399999141,
+        "unconfirmed": 0
+      }
+    },
+    "peers": [
+      {
+        "addr": "127.0.0.1:50888",
+        "agent": "requantd/0.18.4",
+        "connected_s": 3,
+        "height": 10,
+        "listen": "127.0.0.1:52652",
+        "outbound": false
+      }
+    ]
+  }
+}

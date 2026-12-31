@@ -1,0 +1,51 @@
++ loader=/work/check-runtime/ld-linux-x86-64.so.2
++ libpath=/work/check-runtime
++ timeout 15 /work/check-runtime/ld-linux-x86-64.so.2 --library-path /work/check-runtime /work/bin/requantd --version
+requantd/0.18.4
++ timeout 15 /work/check-runtime/ld-linux-x86-64.so.2 --library-path /work/check-runtime /work/bin/cppminer --help
+CPminer 鈥?multi-algo LuckyPool miner (pearl / quantus)
+  --algo NAME        pearl (default) or quantus
+                     pearl backends: cpu
+                     quantus backends: cpu
+  --pool URI         stratum+tcp://host:port (required for quantus unless --mock)
+  --wallet ADDR      wallet address
+  --worker NAME      worker name (default: rig01)
+  --agent NAME       agent string (default: cppminer/0.5-fork.13)
+  --api-port N       HTTP stats API on this port: /summary (JSON) and /hiveos
+  --api-bind ADDR    API listen address (default: 127.0.0.1; 0.0.0.0 for all)
+  --pool-pass STR    mining.authorize password (default: x); Kryptex custom
+                     share difficulty: d=N (default d=2097152)
+  --backend NAME     cpu (built: cpu)
+  --devices N[,M]    device index(es): CUDA ids, OpenCL flat index,
+                     or wgpu mining-adapter indices (--list-devices)
+                     (default: 0; OpenCL prefers discrete GPU first)
+  --list-devices     list devices for the selected backend and exit
+  --m N, --n N         matrix rows/cols in units of 1024 (default 128; each <= 256,
+                       m*n <= 16384)
+  --max-nonce N        stop after N matrix attempts per job
+  --python EXE         Python for proof build/verify (CP_PYTHON env)
+  --host-bridge PATH   plain_proof_host.py path
+  --dry-run            build proof but do not submit
+  --verify             run in-process zk-pow verify before submit
+  --cert-version N     force certificate version for verify (1/2=legacy, 3=salted;
+                       default 3; without this flag, pool notify cert_version wins)
+  --mock / -mock       offline: fixed job, mine until first share, verify, exit
+                       (pearl: zk-pow; quantus: Poseidon2 hash < target)
+  --mock-diff D        mock difficulty (higher = longer before share).
+                       default pearl=58 (jackpot curve) /
+                       quantus=1000000 (U512::MAX / D)
+  --prepack MODE       CPU prepack: fused (default), reuse, separate
+  --inplace-prepack    alias for --prepack reuse
+  --simd ISA           CPU SIMD: auto (default), hybrid, avx512vnni, avxvnni,
+                       avx512 (base F+BW, alias avx512bw), avx2, ssse3, i8mm,
+                       dotprod, neon, scalar (also CP_SIMD / CASE33_ISA env)
+                       quantus: hybrid = scalar + avx2 split across SMT siblings,
+                       auto = best available (currently hybrid), avx2 = all
+                       threads AVX2, anything else = scalar; pearl: hybrid = auto
+  --simd-test          compare every available CPU SIMD kernel with scalar and exit
+  --prepack-test       check CPU fused/reuse prepack against separate (dev size) and exit
+  --threads N          OpenMP threads for the CPU backend (pearl and quantus).
+                       Default: all HW threads; OMP_NUM_THREADS overrides it
+  --smt | --no-smt     pearl CPU: one pinned thread per logical CPU (default)
+                       or one per physical core (SMT off; AVX2 gains nothing
+                       from SMT, AVX512-VNNI gains ~30% on Zen4)

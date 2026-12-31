@@ -1,0 +1,12 @@
+{
+  "cppminer": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "\tlinux-vdso.so.1 (0x00007fffa6106000)\n\tlibgomp.so.1 => <VPS_ATTEMPT_2_ROOT>/lib/libgomp.so.1 (0x0000724fa2dbc000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000724fa2a00000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000724fa2ccf000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000724fa2ca1000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000724fa2600000)\n\t/lib64/ld-linux-x86-64.so.2 (0x0000724fa2ec0000)\n"
+  },
+  "requantd": {
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "\tlinux-vdso.so.1 (0x00007ffdda5cd000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007d3d5ac35000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007d3d5a400000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007d3d5ac69000)\n"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "regtest/blocks.dat": "dd9291bf8108af0ee5c27cd95770267668eb9d5ab138fe7c4557168ed3126672",
+  "regtest/chainstate.bin": "ace4085bd2d3913ee3eab1d21323a0fabd89cddb5f8858438ec118822c831642",
+  "regtest/network.identity": "36acb4245f2791e2d8eff7eddb26dab70675a38d7076ece94c13779e5c10cdd0",
+  "regtest/peers.txt": "4c33071d42f56df4ac692b558ed37bf3a9435880cd3f43d242019140217f9200",
+  "regtest/upload.txt": "3473b1c2ede1f00a102b3188acc9ca5694c6ccde974f478a643aab579d9208d0"
+}
