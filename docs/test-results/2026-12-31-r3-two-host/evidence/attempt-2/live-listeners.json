@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stderr": "",
+  "stdout": "{\"passed\": true, \"owned_node_pids\": [2364704], \"listeners\": [\"LISTEN 0      128        127.0.0.1:48721      0.0.0.0:*    users:((\\\"requantd\\\",pid=2364704,fd=7))                   \", \"LISTEN 0      128        127.0.0.1:53117      0.0.0.0:*    users:((\\\"requantd\\\",pid=2364704,fd=5))                   \"]}\n"
+}

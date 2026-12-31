@@ -1,0 +1,489 @@
+{
+  "complete": true,
+  "started_utc": "2026-12-31T15:55:18Z",
+  "checks": [
+    {
+      "check": "Pinned Linux binaries and identical worker/helper verified before node startup"
+    },
+    {
+      "check": "Two distinct physical host environments identified",
+      "mac": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "vps": {
+        "hostname": "<VPS_HOST>",
+        "system": "Linux",
+        "machine": "x86_64",
+        "release": "6.8.0-155-generic"
+      }
+    },
+    {
+      "check": "Remote worker advertises frozen budgets"
+    },
+    {
+      "check": "Mac A begins at genesis"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 0,
+      "after": 3,
+      "attempts": [
+        {
+          "pid": 25237,
+          "exit_code": 0
+        },
+        {
+          "pid": 25241,
+          "exit_code": 0
+        },
+        {
+          "pid": 25252,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "check": "Fresh VPS C begins at genesis before late join"
+    },
+    {
+      "check": "VPS endpoint is numeric loopback",
+      "endpoint": "127.0.0.1:53117"
+    },
+    {
+      "check": "VPS endpoint is numeric loopback",
+      "endpoint": "127.0.0.1:48721"
+    },
+    {
+      "check": "initial-two-host-sync: chain, UTXO audit and reward balances agree",
+      "height": 3,
+      "tip": "5e7d2c8e6ed29e71ad9e70d1f93a47921515d5f4867773723a835a3248f594ea"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 3,
+      "after": 7,
+      "attempts": [
+        {
+          "pid": 25353,
+          "exit_code": 0
+        },
+        {
+          "pid": 25357,
+          "exit_code": 0
+        },
+        {
+          "pid": 25362,
+          "exit_code": 0
+        },
+        {
+          "pid": 25367,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "check": "VPS C remains live at old tip while Mac A advances"
+    },
+    {
+      "check": "c real miner advances chain",
+      "before": 3,
+      "after": 5,
+      "attempts": [
+        {
+          "pid": 2365087,
+          "exit_code": 0
+        },
+        {
+          "pid": 2365472,
+          "exit_code": 0
+        }
+      ],
+      "payee": "c",
+      "host": {
+        "hostname": "<VPS_HOST>",
+        "system": "Linux",
+        "machine": "x86_64",
+        "release": "6.8.0-155-generic"
+      },
+      "miner_sha256": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+    },
+    {
+      "check": "Live partition produces shorter competing VPS branch"
+    },
+    {
+      "check": "VPS isolated fork has positive immature reward"
+    },
+    {
+      "check": "partition-rejoin: chain, UTXO audit and reward balances agree",
+      "height": 7,
+      "tip": "d0677fa53581de618e4e76307c5ed3457c363dcf79d264df3ae448fead6a8e5c"
+    },
+    {
+      "check": "VPS adopts Mac branch and removes orphaned reward"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 7,
+      "after": 9,
+      "attempts": [
+        {
+          "pid": 25403,
+          "exit_code": 0
+        },
+        {
+          "pid": 25407,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "check": "VPS restart retains stopped tip before reconnect"
+    },
+    {
+      "check": "restart-rejoin: chain, UTXO audit and reward balances agree",
+      "height": 9,
+      "tip": "39964c4977bfb0614c4faad3a1f3a8acbfbb93c8fed269a14dbe2a7d4105303c"
+    },
+    {
+      "check": "Stopped VPS backup bytes survive copy unchanged"
+    },
+    {
+      "check": "Restored VPS reports original backup tip before reconnect"
+    },
+    {
+      "check": "backup-rejoin: chain, UTXO audit and reward balances agree",
+      "height": 9,
+      "tip": "39964c4977bfb0614c4faad3a1f3a8acbfbb93c8fed269a14dbe2a7d4105303c"
+    },
+    {
+      "check": "c real miner advances chain",
+      "before": 9,
+      "after": 10,
+      "attempts": [
+        {
+          "pid": 2366843,
+          "exit_code": 0
+        }
+      ],
+      "payee": "c",
+      "host": {
+        "hostname": "<VPS_HOST>",
+        "system": "Linux",
+        "machine": "x86_64",
+        "release": "6.8.0-155-generic"
+      },
+      "miner_sha256": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+    },
+    {
+      "check": "new-vps-block-relay: chain, UTXO audit and reward balances agree",
+      "height": 10,
+      "tip": "24a192fe60206210312d4eada84c6f8a3a283754ea176bfe80f9ad492b257a36"
+    },
+    {
+      "check": "New VPS reward enters shared active chain after restore"
+    },
+    {
+      "check": "a real miner advances chain",
+      "before": 10,
+      "after": 11,
+      "attempts": [
+        {
+          "pid": 25531,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "check": "new-mac-block-relay: chain, UTXO audit and reward balances agree",
+      "height": 11,
+      "tip": "c14d311a7ac292c9586a1c64e95e73cb7cf6d7a6db07f50a4ca92a639f8bbdc1"
+    },
+    {
+      "check": "New Mac reward enters shared active chain after restore"
+    },
+    {
+      "check": "Remote owned processes exited without resource violation"
+    }
+  ],
+  "phases": [
+    {
+      "phase": "SSH numeric-loopback P2P tunnel ready",
+      "seconds": 2.1349
+    },
+    {
+      "phase": "initial-two-host-sync",
+      "seconds": 1.383
+    },
+    {
+      "phase": "live partition detected on both hosts",
+      "seconds": 0.3511
+    },
+    {
+      "phase": "partition-rejoin",
+      "seconds": 1.4306
+    },
+    {
+      "phase": "live partition detected on both hosts",
+      "seconds": 0.4016
+    },
+    {
+      "phase": "restart-rejoin",
+      "seconds": 1.6381
+    },
+    {
+      "phase": "live partition detected on both hosts",
+      "seconds": 0.3271
+    },
+    {
+      "phase": "backup-rejoin",
+      "seconds": 1.5399
+    },
+    {
+      "phase": "new-vps-block-relay",
+      "seconds": 0.2484
+    },
+    {
+      "phase": "new-mac-block-relay",
+      "seconds": 0.3108
+    }
+  ],
+  "mining": [
+    {
+      "before": 0,
+      "after": 3,
+      "attempts": [
+        {
+          "pid": 25237,
+          "exit_code": 0
+        },
+        {
+          "pid": 25241,
+          "exit_code": 0
+        },
+        {
+          "pid": 25252,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "before": 3,
+      "after": 7,
+      "attempts": [
+        {
+          "pid": 25353,
+          "exit_code": 0
+        },
+        {
+          "pid": 25357,
+          "exit_code": 0
+        },
+        {
+          "pid": 25362,
+          "exit_code": 0
+        },
+        {
+          "pid": 25367,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "before": 3,
+      "after": 5,
+      "attempts": [
+        {
+          "pid": 2365087,
+          "exit_code": 0
+        },
+        {
+          "pid": 2365472,
+          "exit_code": 0
+        }
+      ],
+      "payee": "c",
+      "host": {
+        "hostname": "<VPS_HOST>",
+        "system": "Linux",
+        "machine": "x86_64",
+        "release": "6.8.0-155-generic"
+      },
+      "miner_sha256": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+    },
+    {
+      "before": 7,
+      "after": 9,
+      "attempts": [
+        {
+          "pid": 25403,
+          "exit_code": 0
+        },
+        {
+          "pid": 25407,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    },
+    {
+      "before": 9,
+      "after": 10,
+      "attempts": [
+        {
+          "pid": 2366843,
+          "exit_code": 0
+        }
+      ],
+      "payee": "c",
+      "host": {
+        "hostname": "<VPS_HOST>",
+        "system": "Linux",
+        "machine": "x86_64",
+        "release": "6.8.0-155-generic"
+      },
+      "miner_sha256": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+    },
+    {
+      "before": 10,
+      "after": 11,
+      "attempts": [
+        {
+          "pid": 25531,
+          "exit_code": 0
+        }
+      ],
+      "payee": "a",
+      "host": {
+        "hostname": "<MAC_HOST>",
+        "system": "Darwin",
+        "machine": "arm64",
+        "release": "25.6.0"
+      },
+      "miner_sha256": "345de0934980672105b8849ec8c41148965036796395126f2465b01dd2e24283"
+    }
+  ],
+  "limits": {
+    "wall_seconds": 600,
+    "phase_seconds": 60,
+    "miner_seconds": 20,
+    "disk_bytes": 134217728,
+    "file_bytes": 33554432,
+    "max_height": 32,
+    "sample_seconds": 0.25
+  },
+  "payees": {
+    "a": "1111111111111111111111111111111111111111111111111111111111111111",
+    "c": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "harness_sha256": "56d253a33b79b92e170d94d7e589a062baafc2a7641056d7784c76faf34f8c10",
+  "pins_sha256": "aea1afe5e66009dfeea05b9fc82810b2bbf948081345e21a9451d38dffb7cb24",
+  "protocol_commit": "bcfcb14a0ff0cfea18159b5f156200d9624999dc",
+  "protocol_sha256": "0baf0337275a0385b7790c202834925695fc62c165610e3c2ba4c0f2ae5eb0ee",
+  "remote_launch_argv": [
+    "/usr/bin/ssh",
+    "-F",
+    "/dev/null",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ServerAliveInterval=10",
+    "-o",
+    "ServerAliveCountMax=2",
+    "-i",
+    "<SSH_IDENTITY_FILE>",
+    "<VPS_SSH_TARGET>",
+    "systemd-run --service-type=exec --pipe --wait --collect --quiet --unit=<VPS_ATTEMPT_2_SERVICE> --property=MemoryMax=512M --property=CPUQuota=25% --property=TasksMax=64 --property=RuntimeMaxSec=600 --property=TimeoutStopSec=15 --property=IPAddressDeny=any --property=IPAddressAllow=localhost --property=NoNewPrivileges=yes --property=ProtectSystem=strict --property=ProtectHome=yes --property=ReadWritePaths=<VPS_ATTEMPT_2_ROOT> --property=WorkingDirectory=<VPS_ATTEMPT_2_ROOT> --property=UMask=0077 --setenv=LD_LIBRARY_PATH=<VPS_ATTEMPT_2_ROOT>/lib /usr/bin/python3 -u <VPS_ATTEMPT_2_ROOT>/r3_two_host_worker.py --node <VPS_ATTEMPT_2_ROOT>/bin/requantd --miner <VPS_ATTEMPT_2_ROOT>/bin/cppminer --output <VPS_ATTEMPT_2_ROOT>/output --node-sha 9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac --miner-sha f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
+  ],
+  "tunnel": {
+    "argv": [
+      "/usr/bin/ssh",
+      "-F",
+      "/dev/null",
+      "-N",
+      "-T",
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "StrictHostKeyChecking=yes",
+      "-o",
+      "ExitOnForwardFailure=yes",
+      "-o",
+      "ConnectTimeout=10",
+      "-o",
+      "ServerAliveInterval=10",
+      "-o",
+      "ServerAliveCountMax=2",
+      "-i",
+      "<SSH_IDENTITY_FILE>",
+      "-L",
+      "127.0.0.1:63406:127.0.0.1:53117",
+      "<VPS_SSH_TARGET>"
+    ],
+    "pid": 25333,
+    "exit_code": 0
+  },
+  "remote_control_exit_code": 0,
+  "elapsed_seconds": 36.2612
+}

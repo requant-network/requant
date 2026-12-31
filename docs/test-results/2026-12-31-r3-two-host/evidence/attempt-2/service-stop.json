@@ -1,0 +1,4 @@
+{
+  "exit_code": 5,
+  "message": "Failed to stop <VPS_ATTEMPT_2_SERVICE>: Unit <VPS_ATTEMPT_2_SERVICE> not loaded.\n"
+}

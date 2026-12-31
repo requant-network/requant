@@ -1,0 +1,11 @@
+RuntimeMaxUSec=10min
+CPUQuotaPerSecUSec=250ms
+MemoryMax=536870912
+TasksMax=64
+IPAddressAllow=127.0.0.0/8 ::1/128
+IPAddressDeny=0.0.0.0/0 ::/0
+ReadWritePaths=<VPS_ATTEMPT_2_ROOT>
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+ActiveState=active

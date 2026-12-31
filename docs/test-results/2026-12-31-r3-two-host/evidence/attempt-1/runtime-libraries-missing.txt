@@ -1,0 +1,7 @@
+	linux-vdso.so.1 (0x00007ffee08d1000)
+	libgomp.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007e3802800000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007e3802717000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007e38026e9000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007e3802400000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007e3802b54000)

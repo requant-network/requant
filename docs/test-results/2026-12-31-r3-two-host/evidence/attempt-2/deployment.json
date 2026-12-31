@@ -1,0 +1,10 @@
+{
+  "host": "owned staging VPS",
+  "linux_binary_sha256": {
+    "miner": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577",
+    "node": "9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac"
+  },
+  "temporary_root": "<VPS_ATTEMPT_2_ROOT>",
+  "unit": "<VPS_ATTEMPT_2_SERVICE>",
+  "utc": "2026-12-31T15:54:54.384858+00:00"
+}
