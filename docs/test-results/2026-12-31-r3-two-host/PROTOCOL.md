@@ -26,6 +26,13 @@ The launch coordinator approved the isolated existing-VPS scope.
   raw compiler/runtime logs and per-file evidence hashes under `linux-build/`.
   Neither executable
   may be substituted after the protocol commit.
+- The VPS lacks `libgomp.so.1`. The private fixture carries the already-built
+  Debian 12 cross-toolchain runtime (`libgomp1-amd64-cross 12.2.0-14cross1`),
+  290264 bytes, SHA256
+  `398bac9edf956001e057257aef379800115f7e46cb70953efb675ce0c4d62120`.
+  It is pinned in `binary-pins.json`; the remote worker reports its hash and
+  the orchestrator verifies it before startup. Only this library is added to
+  the private fixture. No binary rebuild or global package installation occurs.
 - `r3_two_host.py` reuses the unchanged opaque `CutProxy` and payee/hash helpers
   from `r3_loopback.py`. A narrow worker provides the same real-node RPC checks,
   stopped backup copy and bounded serial CPU mining on each physical host.
@@ -136,6 +143,11 @@ No node or miner starts during preparation. The worker CLI is:
   --node-sha FROZEN_LINUX_NODE_SHA256 --miner-sha FROZEN_LINUX_MINER_SHA256
 ```
 
+The systemd worker's environment sets `LD_LIBRARY_PATH` to the fixture's single
+absolute `lib/` directory. Preflight `ldd` uses that same command-scoped value.
+The worker requires this one directory and verifies its `libgomp.so.1` hash;
+system library locations and the user's shell environment remain untouched.
+
 The Mac orchestration CLI is:
 
 ```sh
@@ -163,3 +175,15 @@ regression run. On this host the gate fails because pytest is missing, rustfmt
 reports existing differences in untouched Rust files, and locked ICU crates
 need Rust 1.88 while the installed toolchain is 1.87. Forge is absent and its
 checks are skipped. No crypto analysis or new algorithm work is part of this test.
+
+## Preserved pre-launch attempt and runtime correction
+
+Attempt 1 used frozen commit `3b05fadce9fe5c29a8bfd96091613c5b1ecdf5a0`.
+The coordinator's `ldd` preflight found missing `libgomp.so.1` on the existing
+VPS and aborted before creating the service or starting any node/miner. Its
+deployment and failure diagnostics are retained as setup evidence. The absence
+of a remote output directory and service is expected for this pre-launch failure.
+
+The next protocol commit adds the single pinned runtime library above and its
+pre-start hash check. Executable pins, workload, limits and recovery assertions
+are unchanged. Qualification uses the new commit and a fresh attempt directory.

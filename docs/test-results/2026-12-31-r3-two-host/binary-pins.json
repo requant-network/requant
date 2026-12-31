@@ -8,6 +8,10 @@
       "node": "9456118ef10dbf8f723654ad3cf31728be91e7a97414ddb04b0704ca676256ac",
       "miner": "f1dc6270d9434d7b4baddccf848529082531bf91877bdd9c07541d42a6d49577"
     },
+    "runtime_library_sha256": {
+      "libgomp.so.1": "398bac9edf956001e057257aef379800115f7e46cb70953efb675ce0c4d62120"
+    },
+    "runtime_library_provenance": "290264-byte libgomp.so.1 from the recorded Debian 12 cross-build libgomp1-amd64-cross 12.2.0-14cross1 sysroot; service-local LD_LIBRARY_PATH only",
     "build": {
       "node": "Rust 1.88.0 locked release build; x86_64-unknown-linux-gnu target",
       "miner": "CMake Release; CPU enabled; GPU and proof FFI disabled; BLAKE3 1.8.5 C sources",

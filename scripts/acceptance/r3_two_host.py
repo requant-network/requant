@@ -166,6 +166,7 @@ def main():
         save('remote-metadata', metadata)
         check('Pinned Linux binaries and identical worker/helper verified before node startup',
               metadata['binary_sha256'] == linux_pins and
+              metadata['runtime_library_sha256'] == pins['linux_amd64']['runtime_library_sha256'] and
               metadata['worker_sha256'] == local.results['worker_sha256'] and
               metadata['loopback_helper_sha256'] == local.results['loopback_helper_sha256'])
         check('Two distinct physical host environments identified',

@@ -56,12 +56,19 @@ class Worker:
         self.watcher = None
         self.started = time.monotonic()
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        runtime_libraries = {}
+        if platform.system() == 'Linux':
+            library_directory = os.environ.get('LD_LIBRARY_PATH', '')
+            if not Path(library_directory).is_absolute() or ':' in library_directory:
+                raise ValueError('Linux worker requires one absolute scoped runtime-library directory')
+            runtime_libraries['libgomp.so.1'] = digest(Path(library_directory) / 'libgomp.so.1')
         self.results = {'complete': False, 'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                         'commands': [], 'resource_violation': None,
                         'limits': dict(LIMITS, rss_bytes=rss_bytes),
                         'host': {'hostname': socket.gethostname(), 'system': platform.system(),
                                  'machine': platform.machine(), 'release': platform.release()},
                         'binary_sha256': {'node': node_sha, 'miner': miner_sha},
+                        'runtime_library_sha256': runtime_libraries,
                         'worker_sha256': digest(__file__),
                         'loopback_helper_sha256': digest(Path(__file__).with_name('r3_loopback.py'))}
 
